@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="w-full flex flex-col items-center">
+    
+    <!-- 9. Top Suggestions (Categories) -->
+    <h1 class="text-4xl font-extrabold text-white mb-8 tracking-tight">Top Suggestions</h1>
+    
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+        <a href="/blog" class="px-5 py-2 rounded-full border {% if not current_category %}bg-white text-black border-white{% else %}border-gray-700 text-gray-400 hover:border-gray-400{% endif %} transition-all text-sm font-medium">
+            All Posts
+        </a>
+        {% for cat in categories %}
+        <a href="/blog?category={{ cat.category }}" class="px-5 py-2 rounded-full border {% if current_category == cat.category %}bg-white text-black border-white{% else %}border-gray-700 text-gray-400 hover:border-gray-400 hover:text-white{% endif %} transition-all text-sm font-medium">
+            {{ cat.category }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Blog Grid (Cover image, then headings centered) -->
+    <div class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for post in posts %}
+        <a href="{{ url_for('post', post_id=post.id) }}" class="group flex flex-col items-center text-center p-4 bg-transparent hover:bg-white/5 border border-transparent hover:border-gray-800 rounded-2xl transition-all duration-300">
+            <div class="w-full h-56 rounded-xl overflow-hidden mb-5">
+                <img src="{{ post.image_url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <span class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold mb-2">{{ post.category }}</span>
+            <h2 class="text-lg font-bold text-gray-200 group-hover:text-white leading-snug">{{ post.title }}</h2>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
