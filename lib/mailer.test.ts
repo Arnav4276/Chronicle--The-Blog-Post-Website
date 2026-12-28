@@ -27,6 +27,9 @@ test('isMailConfigured checks SMTP or Resend credentials cleanly', () => {
   assert.equal(getMailConfig({ SMTP_USER: 'me@gmail.com', SMTP_PASS: 'apppass' }).recipient, 'me@gmail.com');
   assert.equal(isMailConfigured({ RESEND_API_KEY: 're_123', CONTACT_TO_EMAIL: 'desk@example.com' }), true);
   assert.equal(isMailConfigured({ RESEND_API_KEY: 're_123' }), false);
+  assert.equal(isMailConfigured({ SMTP_USER: '"me@gmail.com"', SMTP_PASS: '"abcd efgh"' }), true);
+  assert.equal(getMailConfig({ SMTP_USER: '"me@gmail.com"' }).smtpUser, 'me@gmail.com');
+  assert.equal(isMailConfigured({ GMAIL_USER: 'me@gmail.com', GMAIL_APP_PASSWORD: 'app' }), true);
 });
 
 test('sendContactEmail throws MailConfigurationError when secrets are missing', async () => {

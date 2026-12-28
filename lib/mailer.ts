@@ -54,6 +54,18 @@ export function formatContactEmail(input: ValidatedContactPayload): {
   return { subjectLine, textBody, htmlBody };
 }
 
+function cleanEnvValue(value: string | undefined): string {
+  const trimmed = (value || '').trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function getMailConfig(env: NodeJS.ProcessEnv = process.env): {
   smtpHost: string;
   smtpPort: number;
@@ -62,13 +74,25 @@ export function getMailConfig(env: NodeJS.ProcessEnv = process.env): {
   recipient: string;
   resendApiKey: string;
 } {
-  const smtpHost = (env.SMTP_HOST || 'smtp.gmail.com').trim();
-  const parsedPort = Number.parseInt((env.SMTP_PORT || '465').trim(), 10);
+  const smtpHost = cleanEnvValue(env.SMTP_HOST) || 'smtp.gmail.com';
+  const parsedPort = Number.parseInt(cleanEnvValue(env.SMTP_PORT) || '465', 10);
   const smtpPort = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 465;
-  const smtpUser = (env.SMTP_USER || '').trim();
-  const smtpPass = (env.SMTP_PASS || '').trim();
-  const recipient = (env.CONTACT_TO_EMAIL || smtpUser || '').trim();
-  const resendApiKey = (env.RESEND_API_KEY || '').trim();
+  const smtpUser =
+    cleanEnvValue(env.SMTP_USER) ||
+    cleanEnvValue(env.GMAIL_USER) ||
+    cleanEnvValue(env.EMAIL_USER) ||
+    cleanEnvValue(env.MAIL_USER);
+  const smtpPass =
+    cleanEnvValue(env.SMTP_PASS) ||
+    cleanEnvValue(env.GMAIL_APP_PASSWORD) ||
+    cleanEnvValue(env.GMAIL_PASS) ||
+    cleanEnvValue(env.EMAIL_PASS) ||
+    cleanEnvValue(env.MAIL_PASS);
+  const recipient =
+    cleanEnvValue(env.CONTACT_TO_EMAIL) ||
+    cleanEnvValue(env.TO_EMAIL) ||
+    smtpUser;
+  const resendApiKey = cleanEnvValue(env.RESEND_API_KEY);
 
   return { smtpHost, smtpPort, smtpUser, smtpPass, recipient, resendApiKey };
 }
