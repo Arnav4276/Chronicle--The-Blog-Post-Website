@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { estimateReadingTimeMinutes } from '../lib/validation.js';
 
 export interface CommentItem {
@@ -244,111 +248,229 @@ const initialPosts: Array<{
   },
 ];
 
-let nextCommentId = 1;
+interface PersistedStorePayload {
+  nextId: number;
+  nextCommentId: number;
+  posts: Post[];
+}
 
-const postsStore: Post[] = initialPosts.map((post, idx) => ({
-  title: post.title,
-  category: post.category,
-  image_url: post.image_url,
-  plate_variant: post.plate_variant,
-  summary: post.summary,
-  content: post.content,
-  likes: post.likes,
-  id: idx + 1,
-  created_at: new Date(Date.now() - (initialPosts.length - idx) * 3600_000).toISOString(),
-  reading_minutes: estimateReadingTimeMinutes(post.content),
-  comments: post.comments.map((c) => ({
-    id: nextCommentId++,
-    author: c.author,
-    text: c.text,
-    created_at: new Date(Date.now() - 1800_000).toISOString(),
-  })),
-}));
+function createSeededState(): PersistedStorePayload {
+  let seedCommentId = 1;
+  const posts: Post[] = initialPosts.map((post, idx) => ({
+    title: post.title,
+    category: post.category,
+    image_url: post.image_url,
+    plate_variant: post.plate_variant,
+    summary: post.summary,
+    content: post.content,
+    likes: post.likes,
+    id: idx + 1,
+    created_at: new Date(Date.now() - (initialPosts.length - idx) * 3600_000).toISOString(),
+    reading_minutes: estimateReadingTimeMinutes(post.content),
+    comments: post.comments.map((c) => ({
+      id: seedCommentId++,
+      author: c.author,
+      text: c.text,
+      created_at: new Date(Date.now() - 1800_000).toISOString(),
+    })),
+  }));
 
-let nextId = postsStore.length + 1;
+  return {
+    nextId: posts.length + 1,
+    nextCommentId: seedCommentId,
+    posts,
+  };
+}
 
-export function getAllPosts(sort: 'newest' | 'popular' = 'newest'): Post[] {
-  const list = [...postsStore];
-  if (sort === 'popular') {
-    return list.sort((a, b) => b.likes - a.likes || b.id - a.id);
+function writeStoreAtomically(storeFilePath: string, state: PersistedStorePayload): boolean {
+  try {
+    const dir = path.dirname(storeFilePath);
+    fs.mkdirSync(dir, { recursive: true });
+    const tempPath = `${storeFilePath}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(state, null, 2), 'utf8');
+    fs.renameSync(tempPath, storeFilePath);
+    return true;
+  } catch {
+    return false;
   }
-  return list.sort((a, b) => b.id - a.id);
 }
 
-export function searchPosts(query: string): Post[] {
-  const q = query.toLowerCase();
-  return getAllPosts().filter(
-    (p) =>
-      p.title.toLowerCase().includes(q) ||
-      p.summary.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.content.toLowerCase().includes(q)
-  );
+function tryReadStoreFile(filePath: string): PersistedStorePayload | null {
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<PersistedStorePayload>;
+    if (Array.isArray(parsed.posts) && parsed.posts.length > 0) {
+      const posts = parsed.posts;
+      const maxPostId = posts.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0);
+      const maxCommentId = posts.reduce(
+        (max, p) =>
+          Math.max(
+            max,
+            ...(Array.isArray(p.comments) ? p.comments.map((c) => Number(c.id) || 0) : [0])
+          ),
+        0
+      );
+      return {
+        posts,
+        nextId: Math.max(Number(parsed.nextId) || 1, maxPostId + 1),
+        nextCommentId: Math.max(Number(parsed.nextCommentId) || 1, maxCommentId + 1),
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
-export function getPostsByCategory(category: string, sort: 'newest' | 'popular' = 'newest'): Post[] {
-  return getAllPosts(sort).filter((p) => p.category === category);
-}
+function loadOrInitializeState(storeFilePath: string, seedFallbackPath?: string): PersistedStorePayload {
+  const existing = tryReadStoreFile(storeFilePath);
+  if (existing) return existing;
 
-export function getDistinctCategories(): { category: string }[] {
-  const seen = new Set<string>();
-  const categories: { category: string }[] = [];
-  for (const post of postsStore) {
-    if (!seen.has(post.category)) {
-      seen.add(post.category);
-      categories.push({ category: post.category });
+  if (seedFallbackPath && seedFallbackPath !== storeFilePath) {
+    const bundledSeed = tryReadStoreFile(seedFallbackPath);
+    if (bundledSeed) {
+      writeStoreAtomically(storeFilePath, bundledSeed);
+      return bundledSeed;
     }
   }
-  return categories;
+
+  const seeded = createSeededState();
+  writeStoreAtomically(storeFilePath, seeded);
+  return seeded;
 }
 
-export function getPostById(id: number): Post | undefined {
-  return postsStore.find((p) => p.id === id);
-}
+export function createPostsRepository(storeFilePath: string, seedFallbackPath?: string) {
+  const state = loadOrInitializeState(storeFilePath, seedFallbackPath);
 
-export function createPost(input: {
-  title: string;
-  category: string;
-  image_url: string;
-  summary: string;
-  content: string;
-  quasar_score?: number;
-  quasar_summary?: string;
-}): Post {
-  const newPost: Post = {
-    id: nextId++,
-    title: input.title,
-    category: input.category,
-    image_url: input.image_url,
-    summary: input.summary,
-    content: input.content,
-    created_at: new Date().toISOString(),
-    reading_minutes: estimateReadingTimeMinutes(input.content),
-    likes: 0,
-    comments: [],
-    quasar_score: input.quasar_score,
-    quasar_summary: input.quasar_summary,
+  function save(): void {
+    writeStoreAtomically(storeFilePath, state);
+  }
+
+  function getAllPosts(sort: 'newest' | 'popular' = 'newest'): Post[] {
+    const list = [...state.posts];
+    if (sort === 'popular') {
+      return list.sort((a, b) => b.likes - a.likes || b.id - a.id);
+    }
+    return list.sort((a, b) => b.id - a.id);
+  }
+
+  function searchPosts(query: string): Post[] {
+    const q = query.toLowerCase();
+    return getAllPosts().filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.summary.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.content.toLowerCase().includes(q)
+    );
+  }
+
+  function getPostsByCategory(category: string, sort: 'newest' | 'popular' = 'newest'): Post[] {
+    return getAllPosts(sort).filter((p) => p.category === category);
+  }
+
+  function getDistinctCategories(): { category: string }[] {
+    const seen = new Set<string>();
+    const categories: { category: string }[] = [];
+    for (const post of state.posts) {
+      if (!seen.has(post.category)) {
+        seen.add(post.category);
+        categories.push({ category: post.category });
+      }
+    }
+    return categories;
+  }
+
+  function getPostById(id: number): Post | undefined {
+    return state.posts.find((p) => p.id === id);
+  }
+
+  function createPost(input: {
+    title: string;
+    category: string;
+    image_url: string;
+    summary: string;
+    content: string;
+    quasar_score?: number;
+    quasar_summary?: string;
+  }): Post {
+    const newPost: Post = {
+      id: state.nextId++,
+      title: input.title,
+      category: input.category,
+      image_url: input.image_url,
+      summary: input.summary,
+      content: input.content,
+      created_at: new Date().toISOString(),
+      reading_minutes: estimateReadingTimeMinutes(input.content),
+      likes: 0,
+      comments: [],
+      quasar_score: input.quasar_score,
+      quasar_summary: input.quasar_summary,
+    };
+    state.posts.push(newPost);
+    save();
+    return newPost;
+  }
+
+  function togglePostLike(id: number, delta: 1 | -1): number | null {
+    const post = getPostById(id);
+    if (!post) return null;
+    post.likes = Math.max(0, post.likes + delta);
+    save();
+    return post.likes;
+  }
+
+  function addPostComment(id: number, input: { author: string; text: string }): CommentItem | null {
+    const post = getPostById(id);
+    if (!post) return null;
+    const comment: CommentItem = {
+      id: state.nextCommentId++,
+      author: input.author,
+      text: input.text,
+      created_at: new Date().toISOString(),
+    };
+    post.comments.unshift(comment);
+    save();
+    return comment;
+  }
+
+  return {
+    storeFilePath,
+    getAllPosts,
+    searchPosts,
+    getPostsByCategory,
+    getDistinctCategories,
+    getPostById,
+    createPost,
+    togglePostLike,
+    addPostComment,
   };
-  postsStore.push(newPost);
-  return newPost;
 }
 
-export function togglePostLike(id: number, delta: 1 | -1): number | null {
-  const post = getPostById(id);
-  if (!post) return null;
-  post.likes = Math.max(0, post.likes + delta);
-  return post.likes;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_STORE_PATH = path.join(__dirname, 'posts.store.json');
+
+export function resolveStoreFilePath(env: NodeJS.ProcessEnv = process.env): string {
+  const configured = (env.CHRONICLE_DATA_FILE || '').trim();
+  if (configured) {
+    return path.resolve(configured);
+  }
+  if (env.VERCEL === '1') {
+    return path.join(os.tmpdir(), 'chronicle-posts.store.json');
+  }
+  return DEFAULT_STORE_PATH;
 }
 
-export function addPostComment(id: number, input: { author: string; text: string }): CommentItem | null {
-  const post = getPostById(id);
-  if (!post) return null;
-  const comment: CommentItem = {
-    id: nextCommentId++,
-    author: input.author,
-    text: input.text,
-    created_at: new Date().toISOString(),
-  };
-  post.comments.unshift(comment);
-  return comment;
-}
+const defaultRepo = createPostsRepository(resolveStoreFilePath(), DEFAULT_STORE_PATH);
+
+export const getAllPosts = defaultRepo.getAllPosts;
+export const searchPosts = defaultRepo.searchPosts;
+export const getPostsByCategory = defaultRepo.getPostsByCategory;
+export const getDistinctCategories = defaultRepo.getDistinctCategories;
+export const getPostById = defaultRepo.getPostById;
+export const createPost = defaultRepo.createPost;
+export const togglePostLike = defaultRepo.togglePostLike;
+export const addPostComment = defaultRepo.addPostComment;

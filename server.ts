@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -12,19 +13,31 @@ import {
   togglePostLike,
 } from './data/posts.js';
 import { askQuasarHelp, getQuasarPublicUrl, reviewDraftWithQuasar } from './lib/quasar.js';
-import { validateCommentInput, validatePostInput, validateQuasarQuestionInput } from './lib/validation.js';
+import { isMailConfigured, MailConfigurationError, sendContactEmail } from './lib/mailer.js';
+import {
+  validateCommentInput,
+  validateContactInput,
+  validatePostInput,
+  validateQuasarQuestionInput,
+} from './lib/validation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function resolveProjectPath(...segments: string[]): string {
+  const fromDir = path.join(__dirname, ...segments);
+  if (fs.existsSync(fromDir)) return fromDir;
+  return path.join(process.cwd(), ...segments);
+}
+
 const app = express();
 
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', resolveProjectPath('views'));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '256kb' }));
-app.use('/src/assets/images', express.static(path.join(__dirname, 'src', 'assets', 'images')));
+app.use('/src/assets/images', express.static(resolveProjectPath('src', 'assets', 'images')));
 
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
@@ -273,20 +286,96 @@ app.get('/about', (_req, res) => {
 });
 
 app.get('/contact', (_req, res) => {
-  res.render('contact', { success: false });
+  res.render('contact', {
+    success: false,
+    error: null,
+    mailConfigured: isMailConfigured(),
+    draft: {},
+    deliveryInfo: null,
+  });
 });
 
-app.post('/contact', (req, res) => {
-  const firstName = typeof req.body.first_name === 'string' ? req.body.first_name : '';
-  const email = typeof req.body.email === 'string' ? req.body.email : '';
+app.post('/contact', async (req, res) => {
+  const mailConfigured = isMailConfigured();
+  const validated = validateContactInput(req.body ?? {});
+  if (!validated.ok) {
+    res.status(400).render('contact', {
+      success: false,
+      error: validated.error,
+      mailConfigured,
+      draft: req.body ?? {},
+      deliveryInfo: null,
+    });
+    return;
+  }
 
-  console.log('\n--- NEW CONTACT MESSAGE RECEIVED ---');
-  console.log(`From: ${firstName} (${email})`);
+  try {
+    const result = await sendContactEmail(validated.data);
+    res.render('contact', {
+      success: true,
+      error: null,
+      mailConfigured,
+      draft: {},
+      deliveryInfo: {
+        messageId: result.messageId,
+        provider: result.provider,
+        senderEmail: validated.data.email,
+      },
+    });
+  } catch (err) {
+    const isConfigErr = err instanceof MailConfigurationError;
+    const message = isConfigErr
+      ? err.message
+      : err instanceof Error
+        ? `Delivery failed: ${err.message}`
+        : 'Unable to send your message right now.';
 
-  res.render('contact', { success: true });
+    res.status(isConfigErr ? 503 : 502).render('contact', {
+      success: false,
+      error: message,
+      mailConfigured,
+      draft: validated.data,
+      deliveryInfo: null,
+    });
+  }
 });
 
-const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Chronicle server listening on http://0.0.0.0:${PORT}`);
+app.post('/api/contact', async (req, res) => {
+  const validated = validateContactInput(req.body ?? {});
+  if (!validated.ok) {
+    res.status(400).json({ ok: false, error: validated.error });
+    return;
+  }
+
+  try {
+    const result = await sendContactEmail(validated.data);
+    res.status(200).json({
+      ok: true,
+      messageId: result.messageId,
+      provider: result.provider,
+      senderEmail: validated.data.email,
+    });
+  } catch (err) {
+    const isConfigErr = err instanceof MailConfigurationError;
+    const message = isConfigErr
+      ? err.message
+      : err instanceof Error
+        ? `Delivery failed: ${err.message}`
+        : 'Unable to deliver your message right now.';
+
+    res.status(isConfigErr ? 503 : 502).json({
+      ok: false,
+      needsConfiguration: isConfigErr,
+      error: message,
+    });
+  }
 });
+
+if (process.env.VERCEL !== '1') {
+  const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Chronicle server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+export default app;

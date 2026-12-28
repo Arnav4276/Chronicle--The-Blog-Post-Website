@@ -129,12 +129,18 @@ Chronicle connects to the live Quasar AI endpoint (`https://quasar-theaichatbot.
 ```text
 Chronicle/
 ├── server.ts                    # Express server, page routes, and JSON APIs
+├── api/
+│   └── index.ts                 # Vercel Serverless entry point exporting Express app
 ├── data/
-│   └── posts.ts                 # In-memory store seeded with 16 curated dispatches
+│   ├── posts.ts                 # Persistent file-backed store (with Vercel /tmp fallback)
+│   ├── posts.test.ts            # Unit tests verifying persistence & fallback behavior
+│   └── posts.store.json         # Auto-created durable JSON store for posts, likes & comments
 ├── lib/
 │   ├── quasar.ts                # Live Quasar AI SSE client, review & help prompt builders
 │   ├── quasar.test.ts           # Unit tests for SSE parsing, verdicts, and prompt safety
-│   ├── validation.ts            # Post, comment, URL, and chatbot input validators
+│   ├── mailer.ts                # Real email delivery via SMTP (nodemailer) or Resend API
+│   ├── mailer.test.ts           # Unit tests for email formatting & HTML escaping
+│   ├── validation.ts            # Post, comment, contact, URL, and chatbot validators
 │   └── validation.test.ts       # Unit tests for input and URL sanitization
 ├── views/
 │   ├── partials/
@@ -146,13 +152,23 @@ Chronicle/
 │   ├── post.ejs                 # Article reader with likes, bookmarks & comments
 │   ├── create.ejs               # Split-pane Draft & Publish Studio
 │   ├── about.ejs                # About Chronicle page
-│   └── contact.ejs              # Contact page
+│   └── contact.ejs              # Real-delivery contact page
 ├── src/assets/images/           # Local editorial cover photography assets
+├── public/                      # Static output folder for Vercel
+├── vercel.json                  # Vercel Serverless rewrites & bundle includeFiles
 ├── .env.example                 # Example environment variables
 ├── metadata.json                # Application metadata
 ├── package.json                 # Dependencies and scripts
 └── tsconfig.json                # TypeScript configuration
 ```
+
+### Deploying to Vercel
+
+This repository includes `api/index.ts` and `vercel.json` so Express, EJS templates, and cover photography run cleanly as a Vercel Serverless deployment:
+
+1. Push the project to GitHub and import it into Vercel (no custom build overrides needed).
+2. Add your mail environment variables (`SMTP_USER` and `SMTP_PASS`, or `RESEND_API_KEY` and `CONTACT_TO_EMAIL`) in **Vercel Project Settings → Environment Variables** if you want the live Contact form enabled.
+3. Storage automatically falls back to `/tmp` on Vercel's read-only filesystem without requiring an external database right away (you can connect Supabase/PostgreSQL in `data/posts.ts` anytime later).
 
 ---
 

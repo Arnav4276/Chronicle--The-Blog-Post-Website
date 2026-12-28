@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <!-- Broadsheet Masthead Hero -->
-<section class="border-b border-hairline">
+<section class="relative border-b border-hairline bg-paper/45 backdrop-blur-[1px]">
     <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div class="lg:col-span-8">
@@ -60,7 +60,7 @@
     <% if (posts && posts.length > 0) { %>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <% for (const post of posts) { %>
-            <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+            <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
                 <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
                 <div class="p-6 flex flex-col flex-grow">
                     <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-2">
@@ -94,8 +94,17 @@
 
 <!-- Tier 1: Lead Story Spotlight (Obsidian Ink Contrast Band) -->
 <% if (featured) { %>
-<section class="bg-ink text-paper border-b border-ink">
-    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
+<section class="relative overflow-hidden bg-ink text-paper border-b border-ink">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="ink-stage-glow-a absolute -top-28 -right-20 w-[34rem] h-[34rem] rounded-full"></div>
+        <div class="ink-stage-glow-b absolute -bottom-32 -left-24 w-[32rem] h-[32rem] rounded-full"></div>
+        <svg class="absolute inset-0 w-full h-full opacity-[0.09]" viewBox="0 0 1200 520" preserveAspectRatio="none">
+            <line x1="0" y1="96" x2="1200" y2="96" stroke="#FAF7EF" stroke-width="1" />
+            <line x1="0" y1="424" x2="1200" y2="424" stroke="#FAF7EF" stroke-width="1" />
+            <circle cx="980" cy="260" r="190" fill="none" stroke="#FAF7EF" stroke-width="1" stroke-dasharray="4 6" />
+        </svg>
+    </div>
+    <div class="relative z-10 max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div class="lg:col-span-7">
                 <a href="/post/<%= featured.id %>" class="block h-full min-h-[280px] lg:min-h-[420px] overflow-hidden border border-white/15 group">
@@ -138,7 +147,7 @@
 <% } %>
 
 <!-- Kinetic Editorial Ribbon -->
-<div class="marquee-wrap border-b border-hairline bg-limestone/70 overflow-hidden py-3 select-none" aria-hidden="true">
+<div class="marquee-wrap border-b border-hairline bg-limestone/70 backdrop-blur-sm overflow-hidden py-3 select-none" aria-hidden="true">
     <div class="marquee-track text-xs font-mono tracking-wide text-muted gap-8">
         <span>Technology &amp; Systems</span>
         <span class="text-vermilion">&bull;</span>
@@ -185,7 +194,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <% for (const post of posts) { %>
-        <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+        <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
             <%- include('partials/cover', { post, mediaHeightClass: 'h-64' }) %>
             <div class="p-6 md:p-7 flex flex-col flex-grow">
                 <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-3">
@@ -254,7 +263,7 @@
 
         <!-- Right 5 cols: Saved Reading Shelf & Publish Callout -->
         <div id="saved-shelf" class="lg:col-span-5 flex flex-col gap-6">
-            <div class="border border-hairline bg-limestone/60 p-6">
+            <div class="border border-hairline bg-limestone/65 backdrop-blur-sm p-6">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <h2 class="font-serif text-xl font-bold text-ink">Your Saved Shelf</h2>
                     <span id="shelf-count-text" class="text-xs font-mono tabular-nums text-muted">0 saved</span>
@@ -267,15 +276,20 @@
                 </div>
             </div>
 
-            <div class="bg-ink text-paper p-6">
-                <p class="text-xs font-mono text-[#FF6B4A] mb-2">Open Publishing</p>
-                <h3 class="font-serif text-2xl font-bold text-white mb-2">Have an insight worth sharing?</h3>
-                <p class="text-sm text-stone-300 leading-relaxed mb-5">
-                    Draft in our split-pane studio. Quasar AI evaluates every article for clarity and safety before publishing live.
-                </p>
-                <a href="/create" class="inline-flex items-center justify-center px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
-                    Open Publishing Studio
-                </a>
+            <div class="relative overflow-hidden bg-ink text-paper p-6">
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+                    <div class="ink-stage-glow-a absolute -top-20 -right-16 w-64 h-64 rounded-full"></div>
+                </div>
+                <div class="relative z-10">
+                    <p class="text-xs font-mono text-[#FF6B4A] mb-2">Open Publishing</p>
+                    <h3 class="font-serif text-2xl font-bold text-white mb-2">Have an insight worth sharing?</h3>
+                    <p class="text-sm text-stone-300 leading-relaxed mb-5">
+                        Draft in our split-pane studio. Quasar AI evaluates every article for clarity and safety before publishing live.
+                    </p>
+                    <a href="/create" class="inline-flex items-center justify-center px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
+                        Open Publishing Studio
+                    </a>
+                </div>
             </div>
         </div>
     </div>

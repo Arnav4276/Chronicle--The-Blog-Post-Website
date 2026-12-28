@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<section class="border-b border-hairline bg-limestone/45">
+<section class="border-b border-hairline bg-limestone/45 backdrop-blur-sm">
     <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-12">
         <p class="text-xs font-mono tabular-nums text-vermilion font-medium mb-2">
             Complete Catalog &middot; <%= posts.length %> <%= posts.length === 1 ? 'Dispatch' : 'Dispatches' %>
@@ -61,7 +61,7 @@
         <% if (posts && posts.length > 0) { %>
             <% for (const post of posts) { %>
             <a href="/post/<%= post.id %>" data-article-id="<%= post.id %>"
-               class="archive-card group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+               class="archive-card group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
                 <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
                 <div class="p-6 flex flex-col flex-grow">
                     <div class="flex items-center gap-2 text-xs font-mono tabular-nums text-muted mb-2.5">

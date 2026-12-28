@@ -1,6 +1,6 @@
     </main>
 
-    <footer class="border-t border-hairline bg-limestone/60 mt-20">
+    <footer class="relative z-10 border-t border-hairline bg-limestone/70 backdrop-blur-sm mt-20">
         <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
                 <a href="/" class="font-serif text-xl font-bold tracking-tight text-ink">Chronicle</a>
@@ -113,6 +113,36 @@
                 drawer.classList.toggle('hidden', open);
                 btn.setAttribute('aria-expanded', String(!open));
             });
+
+            // Smooth compositor-driven ambient pointer glow (desktop fine pointer only)
+            const glowEl = document.getElementById('ambient-pointer-glow');
+            if (glowEl && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                let targetX = window.innerWidth * 0.5;
+                let targetY = window.innerHeight * 0.25;
+                let currentX = targetX;
+                let currentY = targetY;
+                let rafId = 0;
+
+                function tickGlow() {
+                    currentX += (targetX - currentX) * 0.12;
+                    currentY += (targetY - currentY) * 0.12;
+                    glowEl.style.setProperty('--gx', currentX.toFixed(1) + 'px');
+                    glowEl.style.setProperty('--gy', currentY.toFixed(1) + 'px');
+                    if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5) {
+                        rafId = requestAnimationFrame(tickGlow);
+                    } else {
+                        rafId = 0;
+                    }
+                }
+
+                window.addEventListener('pointermove', (e) => {
+                    targetX = e.clientX;
+                    targetY = e.clientY;
+                    if (!rafId) {
+                        rafId = requestAnimationFrame(tickGlow);
+                    }
+                }, { passive: true });
+            }
 
             const STORAGE_KEY = 'chronicle_quasar_chat_v1';
             const trigger = document.getElementById('quasar-chat-trigger');

@@ -135,3 +135,52 @@ export function validateQuasarQuestionInput(input: {
 
   return { ok: true, data: { question, sessionId, pagePath } };
 }
+
+export interface ValidatedContactPayload {
+  first_name: string;
+  last_name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const HEADER_CONTROL_CHARS = /[\r\n\0]/;
+
+export function validateContactInput(input: {
+  first_name?: unknown;
+  last_name?: unknown;
+  email?: unknown;
+  subject?: unknown;
+  message?: unknown;
+}): { ok: true; data: ValidatedContactPayload } | { ok: false; error: string } {
+  const first_name = typeof input.first_name === 'string' ? input.first_name.trim() : '';
+  const last_name = typeof input.last_name === 'string' ? input.last_name.trim() : '';
+  const email = typeof input.email === 'string' ? input.email.trim() : '';
+  const subject = typeof input.subject === 'string' ? input.subject.trim() : '';
+  const message = typeof input.message === 'string' ? input.message.trim() : '';
+
+  if (!first_name || first_name.length > 80 || HEADER_CONTROL_CHARS.test(first_name)) {
+    return { ok: false, error: 'Please enter a valid first name (up to 80 characters).' };
+  }
+  if (!last_name || last_name.length > 80 || HEADER_CONTROL_CHARS.test(last_name)) {
+    return { ok: false, error: 'Please enter a valid last name (up to 80 characters).' };
+  }
+  if (!email || email.length > 160 || HEADER_CONTROL_CHARS.test(email) || !EMAIL_PATTERN.test(email)) {
+    return { ok: false, error: 'Please enter a valid email address.' };
+  }
+  if (!subject || subject.length > 120 || HEADER_CONTROL_CHARS.test(subject)) {
+    return { ok: false, error: 'Please select or enter a valid subject.' };
+  }
+  if (message.length < 5) {
+    return { ok: false, error: 'Please enter a message (at least 5 characters).' };
+  }
+  if (message.length > 5000) {
+    return { ok: false, error: 'Message must be 5,000 characters or fewer.' };
+  }
+
+  return {
+    ok: true,
+    data: { first_name, last_name, email, subject, message },
+  };
+}

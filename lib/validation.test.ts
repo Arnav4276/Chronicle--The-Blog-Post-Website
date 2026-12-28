@@ -5,6 +5,7 @@ import {
   isSafeCoverUrl,
   isSafeHttpUrl,
   validateCommentInput,
+  validateContactInput,
   validatePostInput,
   validateQuasarQuestionInput,
 } from './validation.js';
@@ -82,5 +83,42 @@ test('validateQuasarQuestionInput validates question text and sanitizes session/
   if (unsafeMeta.ok) {
     assert.equal(unsafeMeta.data.sessionId, undefined);
     assert.equal(unsafeMeta.data.pagePath, undefined);
+  }
+});
+
+test('validateContactInput validates email and rejects header-injection newlines', () => {
+  assert.equal(
+    validateContactInput({
+      first_name: 'John',
+      last_name: 'Doe',
+      email: 'bad-email',
+      subject: 'General Inquiry',
+      message: 'Hello there!',
+    }).ok,
+    false
+  );
+
+  assert.equal(
+    validateContactInput({
+      first_name: 'John\r\nBcc: evil@attacker.com',
+      last_name: 'Doe',
+      email: 'john@example.com',
+      subject: 'General Inquiry',
+      message: 'Hello there!',
+    }).ok,
+    false
+  );
+
+  const valid = validateContactInput({
+    first_name: '  Jane  ',
+    last_name: '  Doe ',
+    email: 'jane@example.com',
+    subject: 'Feedback',
+    message: 'Really enjoyed the new Science section.',
+  });
+  assert.equal(valid.ok, true);
+  if (valid.ok) {
+    assert.equal(valid.data.first_name, 'Jane');
+    assert.equal(valid.data.last_name, 'Doe');
   }
 });
