@@ -2,11 +2,11 @@
 
 <section class="border-b border-hairline bg-limestone/45 backdrop-blur-sm">
     <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-8 md:py-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
+        <div class="hero-enter">
             <p class="text-xs font-mono text-vermilion font-medium mb-2">Publishing Workbench</p>
             <h1 class="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink">Draft &amp; Publish Studio</h1>
         </div>
-        <p class="text-sm text-muted max-w-md">
+        <p class="hero-enter hero-enter-delay-1 text-sm text-muted max-w-md">
             Write on the left, inspect your live broadsheet layout on the right, and submit to Quasar AI for automated editorial verification.
         </p>
     </div>
@@ -54,19 +54,19 @@
                                class="w-full bg-white border border-hairline rounded-md px-4 py-3 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
                         <div class="flex flex-wrap gap-2 mt-2.5">
                             <button type="button" data-preset-url="/src/assets/images/cover_ai_network_1798467852356.jpg"
-                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                    class="btn-motion text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink whitespace-nowrap">
                                 Tech Cover
                             </button>
                             <button type="button" data-preset-url="/src/assets/images/cover_quantum_optics_1798468971365.jpg"
-                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                    class="btn-motion text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink whitespace-nowrap">
                                 Science Cover
                             </button>
                             <button type="button" data-preset-url="/src/assets/images/cover_typography_craft_1798468970669.jpg"
-                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                    class="btn-motion text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink whitespace-nowrap">
                                 Editorial Design
                             </button>
                             <button type="button" data-preset-url="/src/assets/images/cover_circular_cities_1798468971501.jpg"
-                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                    class="btn-motion text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink whitespace-nowrap">
                                 Circular Cities
                             </button>
                         </div>
@@ -96,7 +96,7 @@
                         Checked automatically by Quasar AI before going live.
                     </p>
                     <button id="publish-btn" type="submit"
-                            class="px-6 py-3 bg-vermilion text-white font-semibold text-sm rounded-md hover:bg-[#cf3214] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap">
+                            class="btn-motion px-6 py-3 bg-vermilion text-white font-semibold text-sm rounded-md hover:bg-[#cf3214] disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap">
                         Review with Quasar AI &amp; Publish
                     </button>
                 </div>
@@ -104,10 +104,10 @@
         </div>
 
         <!-- Right 5 cols: Quasar Review Desk & Live Broadsheet Preview -->
-        <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+        <aside class="hero-enter hero-enter-delay-2 lg:col-span-5 space-y-6 lg:sticky lg:top-24">
             <!-- Quasar Review Feedback Panel -->
             <div id="quasar-feedback"
-                 class="border p-6 <%= typeof review !== 'undefined' && review ? (review.status === 'REJECTED' ? 'bg-red-50 border-vermilion' : 'bg-amber-50 border-amber-600') : 'hidden' %>">
+                 class="panel-animate-in rounded-lg border p-6 <%= typeof review !== 'undefined' && review ? (review.status === 'REJECTED' ? 'bg-red-50 border-vermilion' : 'bg-amber-50 border-amber-600') : 'hidden' %>">
                 <% if (typeof review !== 'undefined' && review) { %>
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <span class="text-xs font-mono font-semibold uppercase tracking-wider <%= review.status === 'REJECTED' ? 'text-vermilion' : 'text-amber-800' %>">
@@ -134,7 +134,7 @@
             </div>
 
             <!-- Live Broadsheet Preview -->
-            <div class="border border-hairline bg-paper/90 backdrop-blur-sm">
+            <div class="rounded-lg overflow-hidden border border-hairline bg-paper/90 backdrop-blur-sm shadow-xs">
                 <div class="px-5 py-3 border-b border-hairline bg-limestone/60 flex items-center justify-between">
                     <span class="text-xs font-mono font-medium text-ink">Live Reader Preview</span>
                     <span id="preview-read-badge" class="text-xs font-mono tabular-nums text-muted">1 min read</span>
@@ -257,7 +257,7 @@
     const isRejected = review.status === 'REJECTED';
     const isApproved = review.ready_to_publish === true;
 
-    feedbackEl.className = 'border p-6 ';
+    feedbackEl.className = 'panel-animate-in rounded-lg border p-6 ';
     if (isApproved) {
       feedbackEl.className += 'bg-emerald-50 border-emeraldInk';
     } else if (isRejected) {

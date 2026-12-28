@@ -1,27 +1,37 @@
 <%- include('partials/header') %>
 
 <!-- Broadsheet Masthead Hero -->
-<section class="relative border-b border-hairline bg-paper/45 backdrop-blur-[1px]">
-    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
+<section class="relative overflow-hidden border-b border-hairline bg-paper/45 backdrop-blur-[1px]">
+    <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-28 w-[34rem] h-[34rem] opacity-[0.14] hidden lg:block">
+        <svg viewBox="0 0 400 400" class="w-full h-full">
+            <g style="transform-origin: 200px 200px;" class="slow-orbit">
+                <circle cx="200" cy="200" r="172" fill="none" stroke="#141311" stroke-width="1" stroke-dasharray="4 8" />
+                <circle cx="200" cy="200" r="126" fill="none" stroke="#E83E1E" stroke-width="0.9" stroke-dasharray="2 10" />
+            </g>
+            <line x1="200" y1="16" x2="200" y2="384" stroke="#141311" stroke-width="0.75" />
+            <line x1="16" y1="200" x2="384" y2="200" stroke="#141311" stroke-width="0.75" />
+        </svg>
+    </div>
+    <div class="relative z-10 max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div class="lg:col-span-8">
-                <p class="text-xs font-mono tabular-nums text-vermilion font-medium mb-3">
+                <p class="hero-enter text-xs font-mono tabular-nums text-vermilion font-medium mb-3">
                     Independent Broadsheet &middot; <%= typeof totalPostsCount === 'number' ? totalPostsCount : (featured ? (posts.length + archivePosts.length + 1) : posts.length) %> Dispatches Available
                 </p>
-                <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-ink text-balance max-w-3xl">
+                <h1 class="hero-enter hero-enter-delay-1 font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-ink text-balance max-w-3xl">
                     From local advancements to global changes.
                 </h1>
             </div>
-            <div class="lg:col-span-4 flex flex-col gap-4">
+            <div class="hero-enter hero-enter-delay-2 lg:col-span-4 flex flex-col gap-4">
                 <p class="text-sm md:text-base text-muted leading-relaxed">
                     Long-form essays across technology, climate, finance, and modern work—reviewed by Quasar AI before publication.
                 </p>
-                <form action="/" method="GET" class="flex items-center border border-ink bg-white rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-vermilion">
+                <form action="/" method="GET" class="flex items-center border border-ink bg-white/95 rounded-md overflow-hidden shadow-xs focus-within:ring-2 focus-within:ring-vermilion transition-shadow">
                     <label for="home-search" class="sr-only">Search articles</label>
                     <input id="home-search" type="text" name="q" value="<%= search_query || '' %>" placeholder="Search essays, topics, or authors..."
                            class="w-full px-4 py-2.5 text-sm text-ink placeholder-muted/70 bg-transparent focus:outline-none">
                     <button type="submit" aria-label="Search articles"
-                            class="px-4 py-2.5 bg-ink text-paper text-xs font-semibold hover:bg-vermilion transition-colors whitespace-nowrap shrink-0">
+                            class="btn-motion px-4 py-2.5 bg-ink text-paper text-xs font-semibold hover:bg-vermilion whitespace-nowrap shrink-0">
                         Search
                     </button>
                 </form>
@@ -29,7 +39,7 @@
         </div>
 
         <!-- Operational Category Ribbon -->
-        <div class="mt-8 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div class="hero-enter hero-enter-delay-3 mt-8 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-4 text-xs">
             <div class="flex flex-wrap items-center gap-5 text-muted">
                 <span class="font-semibold text-ink">Sections:</span>
                 <a href="/blog" class="hover:text-vermilion transition-colors whitespace-nowrap">All Dispatches</a>
@@ -60,7 +70,7 @@
     <% if (posts && posts.length > 0) { %>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <% for (const post of posts) { %>
-            <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
+            <a href="/post/<%= post.id %>" class="editorial-card group flex flex-col rounded-lg overflow-hidden border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper">
                 <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
                 <div class="p-6 flex flex-col flex-grow">
                     <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-2">
@@ -98,20 +108,23 @@
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
         <div class="ink-stage-glow-a absolute -top-28 -right-20 w-[34rem] h-[34rem] rounded-full"></div>
         <div class="ink-stage-glow-b absolute -bottom-32 -left-24 w-[32rem] h-[32rem] rounded-full"></div>
-        <svg class="absolute inset-0 w-full h-full opacity-[0.09]" viewBox="0 0 1200 520" preserveAspectRatio="none">
+        <svg class="absolute inset-0 w-full h-full opacity-[0.1]" viewBox="0 0 1200 520" preserveAspectRatio="none">
             <line x1="0" y1="96" x2="1200" y2="96" stroke="#FAF7EF" stroke-width="1" />
             <line x1="0" y1="424" x2="1200" y2="424" stroke="#FAF7EF" stroke-width="1" />
-            <circle cx="980" cy="260" r="190" fill="none" stroke="#FAF7EF" stroke-width="1" stroke-dasharray="4 6" />
+            <g style="transform-origin: 980px 260px;" class="slow-orbit">
+                <circle cx="980" cy="260" r="190" fill="none" stroke="#FAF7EF" stroke-width="1" stroke-dasharray="4 6" />
+                <circle cx="980" cy="260" r="130" fill="none" stroke="#FF6B4A" stroke-width="0.9" stroke-dasharray="2 8" />
+            </g>
         </svg>
     </div>
     <div class="relative z-10 max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div class="lg:col-span-7">
-                <a href="/post/<%= featured.id %>" class="block h-full min-h-[280px] lg:min-h-[420px] overflow-hidden border border-white/15 group">
+            <div class="hero-enter hero-enter-delay-1 lg:col-span-7">
+                <a href="/post/<%= featured.id %>" class="block h-full min-h-[280px] lg:min-h-[420px] rounded-lg overflow-hidden border border-white/15 group shadow-xl">
                     <%- include('partials/cover', { post: featured, mediaHeightClass: 'h-72 lg:h-full' }) %>
                 </a>
             </div>
-            <div class="lg:col-span-5 flex flex-col justify-between py-2">
+            <div class="hero-enter hero-enter-delay-2 lg:col-span-5 flex flex-col justify-between py-2">
                 <div>
                     <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-stone-300 mb-4">
                         <span class="text-[#FF6B4A] font-medium">Featured Dispatch</span>
@@ -136,8 +149,9 @@
                         <span aria-hidden="true">&middot;</span>
                         <span><%= featured.comments.length %> comments</span>
                     </div>
-                    <a href="/post/<%= featured.id %>" class="inline-flex items-center gap-2 px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors whitespace-nowrap">
-                        Read Dispatch &rarr;
+                    <a href="/post/<%= featured.id %>" class="btn-motion group inline-flex items-center gap-2 px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] whitespace-nowrap">
+                        <span>Read Dispatch</span>
+                        <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
                     </a>
                 </div>
             </div>
@@ -182,19 +196,21 @@
 
 <!-- Tier 2: Secondary Features Grid -->
 <section class="max-w-[1280px] mx-auto px-5 md:px-10 py-14">
-    <div class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-hairline mb-10">
+    <div data-reveal class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-hairline mb-10">
         <div>
             <p class="text-xs font-mono text-vermilion font-medium mb-1">Curated Features</p>
             <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink tracking-tight">Recent Highlights</h2>
         </div>
-        <a href="/blog" class="text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
-            Explore Full Archive &rarr;
+        <a href="/blog" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
+            <span>Explore Full Archive</span>
+            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
         </a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <% for (const post of posts) { %>
-        <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
+        <% posts.forEach((post, idx) => { %>
+        <a href="/post/<%= post.id %>" data-reveal data-reveal-delay="<%= (idx % 2) * 90 %>ms"
+           class="editorial-card group flex flex-col rounded-lg overflow-hidden border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper">
             <%- include('partials/cover', { post, mediaHeightClass: 'h-64' }) %>
             <div class="p-6 md:p-7 flex flex-col flex-grow">
                 <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-3">
@@ -214,11 +230,14 @@
                 </p>
                 <div class="mt-auto pt-4 border-t border-hairline flex items-center justify-between text-xs font-mono tabular-nums text-muted">
                     <span><%= post.likes %> likes &middot; <%= post.comments.length %> comments</span>
-                    <span class="font-sans font-semibold text-ink group-hover:text-vermilion transition-colors">Read &rarr;</span>
+                    <span class="font-sans font-semibold text-ink group-hover:text-vermilion inline-flex items-center gap-1 transition-colors">
+                        <span>Read</span>
+                        <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                    </span>
                 </div>
             </div>
         </a>
-        <% } %>
+        <% }) %>
     </div>
 </section>
 
@@ -226,12 +245,12 @@
 <section class="max-w-[1280px] mx-auto px-5 md:px-10 pb-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 border-t border-hairline">
         <!-- Left 7 cols: Compact Editorial Index -->
-        <div class="lg:col-span-7">
+        <div data-reveal class="lg:col-span-7">
             <h2 class="font-serif text-2xl font-bold text-ink mb-6">More from the Archive</h2>
             <div class="divide-y divide-hairline border-y border-hairline">
                 <% archivePosts.forEach((post, idx) => { %>
-                <a href="/post/<%= post.id %>" class="group py-5 flex items-start justify-between gap-6 hover:bg-limestone/50 px-3 -mx-3 transition-colors">
-                    <div class="flex items-start gap-4">
+                <a href="/post/<%= post.id %>" class="group py-5 flex items-start justify-between gap-6 rounded-md hover:bg-limestone/60 px-3 -mx-3 transition-colors duration-200">
+                    <div class="flex items-start gap-4 transition-transform duration-200 group-hover:translate-x-1">
                         <span class="font-mono tabular-nums text-sm text-vermilion font-semibold pt-1">
                             <%= String(idx + 1).padStart(2, '0') %>.
                         </span>
@@ -247,7 +266,7 @@
                             <p class="text-sm text-muted line-clamp-1 mt-1"><%= post.summary %></p>
                         </div>
                     </div>
-                    <span class="text-sm font-semibold text-ink group-hover:text-vermilion whitespace-nowrap pt-1">&rarr;</span>
+                    <span aria-hidden="true" class="text-sm font-semibold text-ink group-hover:text-vermilion whitespace-nowrap pt-1 transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
                 </a>
                 <% }) %>
             </div>
@@ -255,15 +274,16 @@
                 <span class="text-xs font-mono tabular-nums text-muted">
                     Showing <%= archivePosts.length %> of <%= typeof totalPostsCount === 'number' ? totalPostsCount : archivePosts.length %> dispatches
                 </span>
-                <a href="/blog" class="text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
-                    Browse all <%= typeof totalPostsCount === 'number' ? totalPostsCount : archivePosts.length %> dispatches &rarr;
+                <a href="/blog" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
+                    <span>Browse all <%= typeof totalPostsCount === 'number' ? totalPostsCount : archivePosts.length %> dispatches</span>
+                    <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
                 </a>
             </div>
         </div>
 
         <!-- Right 5 cols: Saved Reading Shelf & Publish Callout -->
-        <div id="saved-shelf" class="lg:col-span-5 flex flex-col gap-6">
-            <div class="border border-hairline bg-limestone/65 backdrop-blur-sm p-6">
+        <div id="saved-shelf" data-reveal data-reveal-delay="100ms" class="lg:col-span-5 flex flex-col gap-6">
+            <div class="rounded-lg border border-hairline bg-limestone/65 backdrop-blur-sm p-6">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <h2 class="font-serif text-xl font-bold text-ink">Your Saved Shelf</h2>
                     <span id="shelf-count-text" class="text-xs font-mono tabular-nums text-muted">0 saved</span>
@@ -276,7 +296,7 @@
                 </div>
             </div>
 
-            <div class="relative overflow-hidden bg-ink text-paper p-6">
+            <div class="relative overflow-hidden rounded-lg bg-ink text-paper p-6 shadow-md">
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
                     <div class="ink-stage-glow-a absolute -top-20 -right-16 w-64 h-64 rounded-full"></div>
                 </div>
@@ -286,7 +306,7 @@
                     <p class="text-sm text-stone-300 leading-relaxed mb-5">
                         Draft in our split-pane studio. Quasar AI evaluates every article for clarity and safety before publishing live.
                     </p>
-                    <a href="/create" class="inline-flex items-center justify-center px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
+                    <a href="/create" class="btn-motion inline-flex items-center justify-center px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214]">
                         Open Publishing Studio
                     </a>
                 </div>

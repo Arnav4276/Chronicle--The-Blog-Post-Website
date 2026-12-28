@@ -1,29 +1,30 @@
 <%- include('partials/header') %>
 
-<!-- Reading progress bar -->
-<div id="reading-progress" class="fixed top-0 left-0 h-[3px] bg-vermilion z-[60] transition-all duration-75" style="width: 0%;"></div>
+<!-- Reading progress bar (GPU compositor scaleX) -->
+<div id="reading-progress" class="fixed top-0 left-0 w-full h-[3px] bg-vermilion z-[60] origin-left transition-transform duration-75" style="transform: scaleX(0);"></div>
 
 <article class="max-w-[1120px] mx-auto px-5 md:px-10 py-10 md:py-14" data-post-id="<%= post.id %>">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <a href="/blog" class="text-sm font-semibold text-muted hover:text-vermilion transition-colors inline-flex items-center gap-2">
-            &larr; Back to Archive
+    <div class="hero-enter mb-8 flex flex-wrap items-center justify-between gap-4">
+        <a href="/blog" class="group text-sm font-semibold text-muted hover:text-vermilion transition-colors inline-flex items-center gap-2">
+            <span aria-hidden="true" class="transition-transform duration-200 group-hover:-translate-x-1">&larr;</span>
+            <span>Back to Archive</span>
         </a>
 
         <!-- Reader Comfort & Typography Controls -->
         <div class="flex items-center gap-2">
             <span class="text-xs font-mono text-muted mr-1">Reader Scale:</span>
             <button id="font-standard-btn" type="button" aria-pressed="true"
-                    class="px-3 py-1.5 text-xs font-semibold rounded-md bg-ink text-paper transition-colors">
+                    class="btn-motion px-3 py-1.5 text-xs font-semibold rounded-md bg-ink text-paper">
                 Standard
             </button>
             <button id="font-large-btn" type="button" aria-pressed="false"
-                    class="px-3 py-1.5 text-xs font-semibold rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors">
+                    class="btn-motion px-3 py-1.5 text-xs font-semibold rounded-md border border-hairline bg-paper text-ink hover:border-ink">
                 Comfortable
             </button>
         </div>
     </div>
 
-    <header class="max-w-3xl mb-10">
+    <header class="hero-enter hero-enter-delay-1 max-w-3xl mb-10">
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-muted mb-4">
             <span class="text-vermilion font-semibold"><%= post.category %></span>
             <span aria-hidden="true">&middot;</span>
@@ -46,8 +47,8 @@
     </header>
 
     <!-- Editorial Cover Media -->
-    <figure class="mb-12">
-        <div class="border border-hairline overflow-hidden">
+    <figure class="hero-enter hero-enter-delay-2 mb-12">
+        <div class="rounded-lg border border-hairline overflow-hidden shadow-sm">
             <%- include('partials/cover', { post, mediaHeightClass: 'h-72 sm:h-96 md:h-[460px]' }) %>
         </div>
         <figcaption class="mt-2.5 text-xs font-serif italic text-muted">
@@ -63,30 +64,30 @@
             <!-- Interactive Appreciation & Share Bar -->
             <div class="max-w-2xl mt-12 pt-8 border-t border-hairline flex flex-wrap items-center gap-3">
                 <button id="like-btn" type="button"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
-                    <span aria-hidden="true">&hearts;</span>
+                        class="btn-motion inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink text-sm font-semibold">
+                    <span id="like-heart" aria-hidden="true" class="inline-block">&hearts;</span>
                     <span id="like-label">Like</span>
                     <span id="like-count" class="font-mono tabular-nums text-muted">(<%= post.likes %>)</span>
                 </button>
 
                 <button id="bookmark-btn" type="button"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
+                        class="btn-motion inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink text-sm font-semibold">
                     <span id="bookmark-label">Save Article</span>
                 </button>
 
                 <button id="share-btn" type="button"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
+                        class="btn-motion inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink text-sm font-semibold">
                     <span id="share-label">Copy Link</span>
                 </button>
             </div>
 
             <!-- Discussion / Comments Section -->
-            <section class="max-w-2xl mt-14 pt-10 border-t border-hairline">
+            <section data-reveal class="max-w-2xl mt-14 pt-10 border-t border-hairline">
                 <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink mb-6">
                     Reader Discussion (<span id="comment-count" class="tabular-nums"><%= post.comments.length %></span>)
                 </h2>
 
-                <form id="comment-form" class="border border-hairline bg-limestone/50 p-6 mb-10 space-y-4">
+                <form id="comment-form" class="rounded-lg border border-hairline bg-limestone/50 backdrop-blur-sm p-6 mb-10 space-y-4">
                     <div>
                         <label for="comment-author" class="block text-xs font-semibold text-ink mb-1.5">Your Name</label>
                         <input id="comment-author" name="author" type="text" required maxlength="80" placeholder="Alex Rivera (or Anonymous)"
@@ -99,7 +100,7 @@
                     </div>
                     <p id="comment-error" class="hidden text-sm text-vermilion font-medium"></p>
                     <button id="comment-submit" type="submit"
-                            class="px-5 py-2.5 rounded-md bg-ink text-paper font-semibold text-sm hover:bg-vermilion transition-colors">
+                            class="btn-motion px-5 py-2.5 rounded-md bg-ink text-paper font-semibold text-sm hover:bg-vermilion">
                         Post Comment
                     </button>
                 </form>
@@ -124,7 +125,7 @@
 
         <!-- Margin Rail (30% Editorial Notes & Quasar Verification Summary) -->
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-            <div class="border border-hairline bg-limestone/60 backdrop-blur-sm p-6">
+            <div class="rounded-lg border border-hairline bg-limestone/60 backdrop-blur-sm p-6">
                 <p class="text-xs font-mono text-vermilion font-medium mb-2">Dispatch Notes</p>
                 <dl class="divide-y divide-hairline text-sm">
                     <div class="py-2.5 flex items-center justify-between gap-4">
@@ -143,13 +144,13 @@
             </div>
 
             <% if (post.quasar_summary) { %>
-            <div class="border border-emeraldInk/30 bg-emerald-50/75 backdrop-blur-sm p-6">
+            <div class="rounded-lg border border-emeraldInk/30 bg-emerald-50/75 backdrop-blur-sm p-6">
                 <p class="text-xs font-mono text-emeraldInk font-semibold mb-2">Quasar Editorial Review</p>
                 <p class="text-sm text-ink leading-relaxed"><%= post.quasar_summary %></p>
             </div>
             <% } %>
 
-            <div class="relative overflow-hidden bg-ink text-paper p-6">
+            <div class="relative overflow-hidden rounded-lg bg-ink text-paper p-6 shadow-md">
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
                     <div class="ink-stage-glow-a absolute -top-20 -right-16 w-60 h-60 rounded-full"></div>
                 </div>
@@ -158,7 +159,7 @@
                     <p class="text-xs text-stone-300 leading-relaxed mb-4">
                         Have a contrasting view or fresh case study? Publish your own dispatch with Quasar AI review.
                     </p>
-                    <a href="/create" class="inline-flex px-4 py-2 bg-vermilion text-white text-xs font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
+                    <a href="/create" class="btn-motion inline-flex px-4 py-2 bg-vermilion text-white text-xs font-semibold rounded-md hover:bg-[#cf3214]">
                         Open Publishing Studio
                     </a>
                 </div>
@@ -173,13 +174,15 @@
   if (!article) return;
   const postId = article.getAttribute('data-post-id');
 
-  // 1. Reading progress bar
+  // 1. Reading progress bar (GPU transform: scaleX)
   const progressBar = document.getElementById('reading-progress');
-  window.addEventListener('scroll', () => {
+  function updateProgress() {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
-    if (progressBar) progressBar.style.width = progress + '%';
-  }, { passive: true });
+    const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    if (progressBar) progressBar.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
 
   // 2. Reader Scale toggle
   const bodyEl = document.getElementById('article-body');
@@ -204,6 +207,7 @@
 
   // 3. Like button
   const likeBtn = document.getElementById('like-btn');
+  const likeHeart = document.getElementById('like-heart');
   const likeLabel = document.getElementById('like-label');
   const likeCount = document.getElementById('like-count');
   const sidebarLikes = document.getElementById('sidebar-likes');
@@ -252,6 +256,11 @@
       if (liked) set.add(postId); else set.delete(postId);
       saveLikedSet(set);
       renderLikeState(liked);
+      if (liked && likeHeart) {
+        likeHeart.classList.remove('animate-heart-pop');
+        void likeHeart.offsetWidth;
+        likeHeart.classList.add('animate-heart-pop');
+      }
       if (likeCount) likeCount.textContent = '(' + data.likes + ')';
       if (sidebarLikes) sidebarLikes.textContent = String(data.likes);
     } catch {}

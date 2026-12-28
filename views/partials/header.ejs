@@ -61,11 +61,122 @@
             margin-top: 0.2rem;
             color: #E83E1E;
         }
+        .editorial-card {
+            transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, background-color 220ms ease, box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+        .editorial-card:hover {
+            transform: translate3d(0, -4px, 0);
+            box-shadow: 0 18px 38px -22px rgba(20, 19, 17, 0.24);
+        }
+        .editorial-card:active {
+            transform: translate3d(0, -1px, 0);
+        }
         .editorial-card-media img {
-            transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+        .editorial-card-plate svg {
+            transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
         }
         .group:hover .editorial-card-media img {
-            transform: scale(1.03);
+            transform: scale(1.045);
+        }
+        .group:hover .editorial-card-plate svg {
+            transform: scale(1.05) rotate(1.5deg);
+        }
+        .btn-motion {
+            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
+        }
+        .btn-motion:hover:not(:disabled) {
+            transform: translate3d(0, -1px, 0);
+        }
+        .btn-motion:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .nav-link-animated {
+            position: relative;
+        }
+        .nav-link-animated::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background-color: #E83E1E;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link-animated:hover::after,
+        .nav-link-animated[data-active="true"]::after {
+            transform: scaleX(1);
+        }
+        #site-header {
+            transition: background-color 240ms ease, box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease;
+        }
+        #site-header.is-scrolled {
+            background-color: rgba(250, 247, 239, 0.94);
+            box-shadow: 0 10px 30px -16px rgba(20, 19, 17, 0.16);
+        }
+        @keyframes chronicleFadeRise {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 16px, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        .hero-enter {
+            animation: chronicleFadeRise 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hero-enter-delay-1 { animation-delay: 70ms; }
+        .hero-enter-delay-2 { animation-delay: 140ms; }
+        .hero-enter-delay-3 { animation-delay: 210ms; }
+        [data-reveal] {
+            transition: opacity 540ms cubic-bezier(0.16, 1, 0.3, 1), transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        [data-reveal].reveal-pending {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0);
+        }
+        [data-reveal].reveal-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+        @keyframes panelPopIn {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 12px, 0) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        .panel-animate-in {
+            animation: panelPopIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.38); }
+            75% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .animate-heart-pop {
+            animation: heartPop 320ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slowOrbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .slow-orbit {
+            animation: slowOrbit 90s linear infinite;
+            transform-origin: center;
         }
         @keyframes marqueeSlide {
             0% { transform: translateX(0); }
@@ -137,19 +248,35 @@
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .marquee-track { animation: none; }
-            .editorial-card-media img { transition: none; }
+            .marquee-track,
+            .hero-enter,
+            .panel-animate-in,
+            .slow-orbit,
             .ambient-wash-1,
             .ambient-wash-2,
             .ambient-wash-3,
             .ink-stage-glow-a,
-            .ink-stage-glow-b {
+            .ink-stage-glow-b,
+            .animate-heart-pop {
                 animation: none !important;
+            }
+            .editorial-card,
+            .editorial-card-media img,
+            .editorial-card-plate svg,
+            .btn-motion,
+            .nav-link-animated::after,
+            #site-header,
+            [data-reveal] {
+                transition: none !important;
+            }
+            [data-reveal].reveal-pending {
+                opacity: 1 !important;
+                transform: none !important;
             }
         }
     </style>
 </head>
-<body class="relative overflow-x-hidden min-h-screen flex flex-col bg-paper text-ink selection:bg-vermilion selection:text-white">
+<body class="relative overflow-x-clip min-h-screen flex flex-col bg-paper text-ink selection:bg-vermilion selection:text-white">
 
     <!-- Dynamic Editorial Ambient Backdrop -->
     <div id="chronicle-backdrop" aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -162,7 +289,7 @@
     </div>
 
     <!-- Top Bar Contract: 3 zones (Brand wordmark — 4 nav links — 1 primary CTA) -->
-    <header class="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b border-hairline">
+    <header id="site-header" class="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b border-hairline">
         <div class="max-w-[1280px] mx-auto px-5 md:px-10 h-16 flex items-center justify-between gap-8">
             <!-- Zone 1: Single text wordmark -->
             <a href="/" class="font-serif text-2xl font-bold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-vermilion transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion">
@@ -171,26 +298,26 @@
 
             <!-- Zone 2: Single-line navigation links -->
             <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
-                <a href="/" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Home</a>
-                <a href="/blog" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/blog' || currentPath.startsWith('/post/') ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Archive</a>
-                <a href="/about" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/about' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">About</a>
-                <a href="/contact" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/contact' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Contact</a>
+                <a href="/" data-active="<%= currentPath === '/' %>" class="nav-link-animated whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 <%= currentPath === '/' ? 'text-ink font-semibold' : 'hover:text-ink' %>">Home</a>
+                <a href="/blog" data-active="<%= currentPath === '/blog' || currentPath.startsWith('/post/') %>" class="nav-link-animated whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 <%= currentPath === '/blog' || currentPath.startsWith('/post/') ? 'text-ink font-semibold' : 'hover:text-ink' %>">Archive</a>
+                <a href="/about" data-active="<%= currentPath === '/about' %>" class="nav-link-animated whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 <%= currentPath === '/about' ? 'text-ink font-semibold' : 'hover:text-ink' %>">About</a>
+                <a href="/contact" data-active="<%= currentPath === '/contact' %>" class="nav-link-animated whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 <%= currentPath === '/contact' ? 'text-ink font-semibold' : 'hover:text-ink' %>">Contact</a>
             </nav>
 
             <!-- Zone 3: 1 primary CTA (+ mobile menu trigger on small screens) -->
             <div class="flex items-center gap-3 shrink-0">
                 <button id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle menu"
-                        class="md:hidden inline-flex items-center justify-center px-3 py-2 text-xs font-semibold border border-hairline text-ink rounded-md hover:border-ink transition-colors">
+                        class="btn-motion md:hidden inline-flex items-center justify-center px-3 py-2 text-xs font-semibold border border-hairline text-ink rounded-md hover:border-ink">
                     Menu
                 </button>
-                <a href="/create" class="inline-flex items-center justify-center px-4 py-2 text-xs md:text-sm font-semibold bg-vermilion text-white rounded-md hover:bg-[#cf3214] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                <a href="/create" class="btn-motion inline-flex items-center justify-center px-4 py-2 text-xs md:text-sm font-semibold bg-vermilion text-white rounded-md hover:bg-[#cf3214] shadow-sm hover:shadow whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                     Write Article
                 </a>
             </div>
         </div>
 
         <!-- Mobile navigation drawer -->
-        <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-hairline bg-paper/95 backdrop-blur-md px-5 py-3">
+        <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-hairline bg-paper/95 backdrop-blur-md px-5 py-3 panel-animate-in">
             <nav aria-label="Mobile" class="flex flex-wrap items-center gap-5 text-sm font-medium text-muted">
                 <a href="/" class="py-1.5 <%= currentPath === '/' ? 'text-vermilion font-semibold' : 'text-ink' %>">Home</a>
                 <a href="/blog" class="py-1.5 <%= currentPath === '/blog' || currentPath.startsWith('/post/') ? 'text-vermilion font-semibold' : 'text-ink' %>">Archive</a>

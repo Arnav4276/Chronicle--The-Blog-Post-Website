@@ -2,11 +2,11 @@
 
 <section class="border-b border-hairline bg-limestone/45 backdrop-blur-sm">
     <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-12 md:py-16">
-        <p class="text-xs font-mono text-vermilion font-medium mb-3">Get in Touch</p>
-        <h1 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-ink mb-3">
+        <p class="hero-enter text-xs font-mono text-vermilion font-medium mb-3">Get in Touch</p>
+        <h1 class="hero-enter hero-enter-delay-1 font-serif text-4xl md:text-5xl font-bold tracking-tight text-ink mb-3">
             Let&rsquo;s Connect
         </h1>
-        <p class="text-lg text-muted max-w-2xl">
+        <p class="hero-enter hero-enter-delay-2 text-lg text-muted max-w-2xl">
             Have a question, editorial pitch, or partnership idea? Send a note directly to our newsroom inbox.
         </p>
     </div>
@@ -39,7 +39,7 @@
                 <div class="py-4">
                     <p class="text-xs font-mono text-muted mb-2">Connect</p>
                     <a href="https://www.linkedin.com/in/arnav-singh-444335383" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex px-4 py-2 rounded-md border border-hairline bg-paper text-xs font-semibold text-ink hover:border-ink transition-colors">
+                       class="btn-motion inline-flex px-4 py-2 rounded-md border border-hairline bg-paper text-xs font-semibold text-ink hover:border-ink">
                         LinkedIn Profile
                     </a>
                 </div>
@@ -47,8 +47,8 @@
         </div>
 
         <!-- Right Side: Contact Form -->
-        <div class="lg:col-span-7 border border-hairline bg-paper/90 backdrop-blur-sm p-6 md:p-10">
-            <div id="contact-success-panel" class="<%= success ? '' : 'hidden' %> py-10 text-center">
+        <div class="hero-enter hero-enter-delay-2 lg:col-span-7 rounded-lg border border-hairline bg-paper/90 backdrop-blur-sm p-6 md:p-10 shadow-xs">
+            <div id="contact-success-panel" class="<%= success ? '' : 'hidden' %> panel-animate-in py-10 text-center">
                 <p class="text-xs font-mono text-emeraldInk font-semibold mb-2">Delivered</p>
                 <h3 class="font-serif text-3xl font-bold text-ink mb-2">Message Sent</h3>
                 <p class="text-sm text-muted max-w-md mx-auto mb-3">
@@ -59,7 +59,7 @@
                 <p id="contact-ref-line" class="text-xs font-mono text-muted mb-8 <%= deliveryInfo?.messageId ? '' : 'hidden' %>">
                     Reference: <span id="contact-ref-id"><%= deliveryInfo?.messageId || '' %></span>
                 </p>
-                <a href="/contact" class="inline-flex px-5 py-2.5 bg-ink text-paper text-sm font-semibold rounded-md hover:bg-vermilion transition-colors">
+                <a href="/contact" class="btn-motion inline-flex px-5 py-2.5 bg-ink text-paper text-sm font-semibold rounded-md hover:bg-vermilion">
                     Send Another Message
                 </a>
             </div>
@@ -119,7 +119,7 @@
                     </div>
 
                     <button id="contact-submit-btn" type="submit"
-                            class="w-full bg-vermilion text-white font-semibold rounded-md px-5 py-3.5 text-sm hover:bg-[#cf3214] disabled:opacity-60 disabled:cursor-not-allowed transition-colors">
+                            class="btn-motion w-full bg-vermilion text-white font-semibold rounded-md px-5 py-3.5 text-sm hover:bg-[#cf3214] disabled:opacity-60 disabled:cursor-not-allowed">
                         Send Message
                     </button>
                 </form>

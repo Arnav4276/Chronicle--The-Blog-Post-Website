@@ -28,7 +28,7 @@
                 type="button"
                 aria-expanded="false"
                 aria-controls="quasar-chat-panel"
-                class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 bg-ink text-paper border border-ink rounded-md shadow-lg hover:bg-vermilion hover:border-vermilion transition-colors text-xs md:text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion">
+                class="btn-motion fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 bg-ink text-paper border border-ink rounded-md shadow-lg hover:bg-vermilion hover:border-vermilion text-xs md:text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion">
             <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
             </svg>
@@ -38,7 +38,7 @@
         <section id="quasar-chat-panel"
                  role="dialog"
                  aria-label="Quasar AI Website &amp; Publishing Assistant"
-                 class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:w-[400px] max-h-[78vh] flex flex-col bg-paper border border-ink shadow-2xl rounded-md overflow-hidden">
+                 class="hidden panel-animate-in fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:w-[400px] max-h-[78vh] flex flex-col bg-paper/95 backdrop-blur-md border border-ink shadow-2xl rounded-md overflow-hidden">
             <div class="bg-ink text-paper px-4 py-3 flex items-center justify-between gap-2 border-b border-ink shrink-0">
                 <div class="min-w-0">
                     <h2 class="font-serif text-base font-bold text-white leading-tight">Quasar AI Help</h2>
@@ -114,9 +114,47 @@
                 btn.setAttribute('aria-expanded', String(!open));
             });
 
+            // Smooth sticky header scroll elevation
+            const siteHeader = document.getElementById('site-header');
+            function syncHeaderScroll() {
+                if (!siteHeader) return;
+                siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
+            }
+            window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+            syncHeaderScroll();
+
+            // Progressive below-the-fold scroll reveals (zero-latency fallback guaranteed)
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const revealNodes = Array.from(document.querySelectorAll('[data-reveal]'));
+            if (!prefersReduced && revealNodes.length > 0 && 'IntersectionObserver' in window) {
+                const viewportH = window.innerHeight || 900;
+                const observer = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting) {
+                            const el = entry.target;
+                            el.classList.remove('reveal-pending');
+                            el.classList.add('reveal-visible');
+                            observer.unobserve(el);
+                        }
+                    }
+                }, { threshold: 0.06, rootMargin: '80px 0px' });
+
+                revealNodes.forEach((node, idx) => {
+                    const rect = node.getBoundingClientRect();
+                    if (rect.top > viewportH * 0.94) {
+                        const delay = node.getAttribute('data-reveal-delay') || String((idx % 3) * 70) + 'ms';
+                        node.style.setProperty('--reveal-delay', delay);
+                        node.classList.add('reveal-pending');
+                        observer.observe(node);
+                    } else {
+                        node.classList.add('reveal-visible');
+                    }
+                });
+            }
+
             // Smooth compositor-driven ambient pointer glow (desktop fine pointer only)
             const glowEl = document.getElementById('ambient-pointer-glow');
-            if (glowEl && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (glowEl && window.matchMedia('(pointer: fine)').matches && !prefersReduced) {
                 let targetX = window.innerWidth * 0.5;
                 let targetY = window.innerHeight * 0.25;
                 let currentX = targetX;

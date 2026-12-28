@@ -246,7 +246,7 @@
       "image_url": "/src/assets/images/cover_quantum_optics_1798468971365.jpg",
       "summary": "How cold-atom interferometry and entangled optics unlock GPS-free navigation and subsurface mapping",
       "content": "Satellite navigation transformed modern logistics, yet GPS signals are surprisingly fragile—easily blocked underwater, attenuated inside dense urban canyons, or disrupted by solar storms and deliberate jamming. Quantum sensing offers a fundamentally autonomous alternative rooted in the physics of atoms and light.\n\nInside compact vacuum cells cooled by precision lasers, clouds of rubidium atoms behave as ultra-sensitive matter waves. By measuring subtle interference patterns as a ship, aircraft, or autonomous rover accelerates, quantum inertial units track position across oceans for weeks without consulting a single external radio beacon.\n\nThe same optical precision is opening new windows underground. Portable quantum gravimeters detect minute variations in rock density beneath city streets, helping civil engineers map forgotten utility tunnels, monitor volcanic magma chambers, and locate deep freshwater aquifers without breaking ground.",
-      "likes": 48,
+      "likes": 49,
       "id": 16,
       "created_at": "2026-12-28T14:48:39.109Z",
       "reading_minutes": 1,

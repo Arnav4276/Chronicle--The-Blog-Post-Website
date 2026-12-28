@@ -2,10 +2,10 @@
 
 <section class="border-b border-hairline bg-limestone/45 backdrop-blur-sm">
     <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-12">
-        <p class="text-xs font-mono tabular-nums text-vermilion font-medium mb-2">
+        <p class="hero-enter text-xs font-mono tabular-nums text-vermilion font-medium mb-2">
             Complete Catalog &middot; <%= posts.length %> <%= posts.length === 1 ? 'Dispatch' : 'Dispatches' %>
         </p>
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="hero-enter hero-enter-delay-1 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
                 <h1 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-ink">Editorial Archive</h1>
                 <p class="text-sm md:text-base text-muted mt-2 max-w-xl">
@@ -27,29 +27,29 @@
                     <option value="newest" <%= current_sort === 'newest' ? 'selected' : '' %>>Newest First</option>
                     <option value="popular" <%= current_sort === 'popular' ? 'selected' : '' %>>Most Liked</option>
                 </select>
-                <button type="submit" class="px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-semibold hover:bg-vermilion transition-colors whitespace-nowrap shrink-0">
+                <button type="submit" class="btn-motion px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-semibold hover:bg-vermilion whitespace-nowrap shrink-0">
                     Apply
                 </button>
             </form>
         </div>
 
         <!-- Interactive Category Segmented Controls & Saved Filter -->
-        <div class="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+        <div class="hero-enter hero-enter-delay-2 mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
                 <a href="/blog?sort=<%= current_sort %><%= search_query ? '&q=' + encodeURIComponent(search_query) : '' %>"
-                   class="px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap <%= !current_category ? 'bg-ink text-paper' : 'bg-paper border border-hairline text-muted hover:text-ink hover:border-ink' %>">
+                   class="btn-motion px-4 py-2 rounded-md text-xs font-semibold whitespace-nowrap <%= !current_category ? 'bg-ink text-paper' : 'bg-paper/90 border border-hairline text-muted hover:text-ink hover:border-ink' %>">
                     All Posts
                 </a>
                 <% for (const cat of categories) { %>
                 <a href="/blog?category=<%= encodeURIComponent(cat.category) %>&sort=<%= current_sort %><%= search_query ? '&q=' + encodeURIComponent(search_query) : '' %>"
-                   class="px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap <%= current_category === cat.category ? 'bg-ink text-paper' : 'bg-paper border border-hairline text-muted hover:text-ink hover:border-ink' %>">
+                   class="btn-motion px-4 py-2 rounded-md text-xs font-semibold whitespace-nowrap <%= current_category === cat.category ? 'bg-ink text-paper' : 'bg-paper/90 border border-hairline text-muted hover:text-ink hover:border-ink' %>">
                     <%= cat.category %>
                 </a>
                 <% } %>
             </div>
 
             <button id="toggle-saved-filter" type="button" aria-pressed="false"
-                    class="px-4 py-2 rounded-md text-xs font-semibold border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                    class="btn-motion px-4 py-2 rounded-md text-xs font-semibold border border-hairline bg-paper/90 text-ink hover:border-ink whitespace-nowrap">
                 Saved Only (<span id="archive-saved-count">0</span>)
             </button>
         </div>
@@ -59,9 +59,10 @@
 <section class="max-w-[1280px] mx-auto px-5 md:px-10 py-12">
     <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <% if (posts && posts.length > 0) { %>
-            <% for (const post of posts) { %>
+            <% posts.forEach((post, idx) => { %>
             <a href="/post/<%= post.id %>" data-article-id="<%= post.id %>"
-               class="archive-card group flex flex-col border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper transition-all duration-200">
+               data-reveal data-reveal-delay="<%= (idx % 3) * 75 %>ms"
+               class="archive-card editorial-card group flex flex-col rounded-lg overflow-hidden border border-hairline bg-paper/90 backdrop-blur-sm hover:border-ink hover:bg-paper">
                 <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
                 <div class="p-6 flex flex-col flex-grow">
                     <div class="flex items-center gap-2 text-xs font-mono tabular-nums text-muted mb-2.5">
@@ -79,11 +80,14 @@
                     <p class="text-sm text-muted line-clamp-2 leading-relaxed mb-5"><%= post.summary %></p>
                     <div class="mt-auto pt-3 border-t border-hairline flex items-center justify-between text-xs font-mono tabular-nums text-muted">
                         <span><%= post.likes %> likes &middot; <%= post.comments.length %> comments</span>
-                        <span class="font-sans font-semibold text-ink group-hover:text-vermilion transition-colors">Read &rarr;</span>
+                        <span class="font-sans font-semibold text-ink group-hover:text-vermilion inline-flex items-center gap-1 transition-colors">
+                            <span>Read</span>
+                            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                        </span>
                     </div>
                 </div>
             </a>
-            <% } %>
+            <% }) %>
         <% } else { %>
             <div class="col-span-full py-16 text-center border border-hairline bg-limestone/40">
                 <p class="font-serif text-xl text-ink mb-2">No articles match your current filter.</p>

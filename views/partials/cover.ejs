@@ -17,7 +17,7 @@
              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
              class="w-full h-full object-cover">
     <% } %>
-    <div class="<%= post.image_url ? 'hidden' : '' %> w-full h-full p-6 flex flex-col justify-between relative overflow-hidden">
+    <div class="editorial-card-plate <%= post.image_url ? 'hidden' : '' %> w-full h-full p-6 flex flex-col justify-between relative overflow-hidden">
         <svg aria-hidden="true" viewBox="0 0 320 200" class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" preserveAspectRatio="none">
             <circle cx="265" cy="48" r="76" fill="none" stroke="<%= accentStroke %>" stroke-width="1.5" />
             <circle cx="265" cy="48" r="42" fill="none" stroke="<%= accentStroke %>" stroke-width="1" />
