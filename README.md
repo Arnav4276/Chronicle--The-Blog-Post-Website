@@ -154,7 +154,6 @@ Chronicle/
 │   ├── about.ejs                # About Chronicle page
 │   └── contact.ejs              # Real-delivery contact page
 ├── src/assets/images/           # Local editorial cover photography assets
-├── public/                      # Static output folder for Vercel
 ├── vercel.json                  # Vercel Serverless rewrites & bundle includeFiles
 ├── .env.example                 # Example environment variables
 ├── metadata.json                # Application metadata
@@ -164,9 +163,9 @@ Chronicle/
 
 ### Deploying to Vercel
 
-This repository includes `api/index.ts` and `vercel.json` so Express, EJS templates, and cover photography run cleanly as a Vercel Serverless deployment:
+This repository includes `server.ts`, `api/index.ts`, and `vercel.json` so Express, EJS templates, and cover photography run cleanly on Vercel:
 
-1. Push the project to GitHub and import it into Vercel (no custom build overrides needed).
+1. Push the project to GitHub and import it into Vercel (keep **Output Directory** empty / default—do **not** override it to `public`).
 2. Add your mail environment variables (`SMTP_USER` and `SMTP_PASS`, or `RESEND_API_KEY` and `CONTACT_TO_EMAIL`) in **Vercel Project Settings → Environment Variables** if you want the live Contact form enabled.
 3. Storage automatically falls back to `/tmp` on Vercel's read-only filesystem without requiring an external database right away (you can connect Supabase/PostgreSQL in `data/posts.ts` anytime later).
 

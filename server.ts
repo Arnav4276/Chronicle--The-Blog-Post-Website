@@ -24,20 +24,22 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-function resolveProjectPath(...segments: string[]): string {
-  const fromDir = path.join(__dirname, ...segments);
-  if (fs.existsSync(fromDir)) return fromDir;
-  return path.join(process.cwd(), ...segments);
-}
+const viewsDir = fs.existsSync(path.join(__dirname, 'views'))
+  ? path.join(__dirname, 'views')
+  : path.join(process.cwd(), 'views');
+
+const imagesDir = fs.existsSync(path.join(__dirname, 'src', 'assets', 'images'))
+  ? path.join(__dirname, 'src', 'assets', 'images')
+  : path.join(process.cwd(), 'src', 'assets', 'images');
 
 const app = express();
 
 app.set('view engine', 'ejs');
-app.set('views', resolveProjectPath('views'));
+app.set('views', viewsDir);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '256kb' }));
-app.use('/src/assets/images', express.static(resolveProjectPath('src', 'assets', 'images')));
+app.use('/src/assets/images', express.static(imagesDir));
 
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
