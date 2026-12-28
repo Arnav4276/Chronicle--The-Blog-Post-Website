@@ -1,103 +1,161 @@
 <div align="center">
-  <h1>🖋️ Chronicle</h1>
-  <p><b>The Modern, Dynamic Blog Post Website</b></p>
-  <p>Built with Python, Flask, and Tailwind CSS.</p>
+  <h1>Chronicle</h1>
+  <p><b>Interactive Editorial Broadsheet &amp; Open Publishing Platform</b></p>
+  <p>Built with TypeScript, Node.js, Express, EJS, Tailwind CSS &amp; Live Quasar AI Moderation</p>
+  <p>
+    <a href="#-key-features">Features</a> &middot;
+    <a href="#-quasar-ai-integration">Quasar AI</a> &middot;
+    <a href="#-routes--api-reference">API Reference</a> &middot;
+    <a href="#-getting-started">Getting Started</a> &middot;
+    <a href="#-project-structure">Project Structure</a>
+  </p>
 </div>
 
-<br>
+---
 
 ## 📖 About The Project
 
-**Chronicle** is a beautifully designed, modern blog platform created to showcase articles in a sleek and visually stunning environment. Featuring a deep dark mode with dynamic, animated gradient backgrounds, glassmorphism UI elements, and an elegant grid overlay, Chronicle offers an immersive reading experience.
+**Chronicle** is a full-stack editorial publication and open-publishing web application styled after a sunlit archival broadsheet (`#FAF7EF` paper canvas, `#141311` obsidian ink contrast bands, `#E83E1E` signal vermilion accents, and `Fraunces` / `Plus Jakarta Sans` / `JetBrains Mono` typography).
 
-The backend is powered by **Python** and **Flask**, utilizing **SQLite** to manage posts seamlessly. The application automatically initializes a set of sample posts if the database is empty, making it incredibly easy to get started!
+It ships with **16 curated long-form articles** across **6 disciplines** (**Technology**, **Environment**, **Finance**, **Culture**, **Science**, and **Design**), complete with bespoke editorial photography and geometric typographic cover plates, interactive reader tools, and real-time AI moderation & help powered by the live [Quasar AI](https://quasar-theaichatbot.vercel.app/) service.
+
+---
 
 ## ✨ Key Features
 
-- **🎨 Modern UI/UX:** Stunning dark theme with animated gradients and responsive design.
-- **🔍 Search & Filter:** Easily search for posts or filter them by categories like Technology, Environment, Finance, and Culture.
-- **✍️ Write Posts:** Create new blog posts directly from the browser with image URLs, categories, and rich summaries.
-- **📱 Fully Responsive:** Built with Tailwind CSS to look perfect on any device, from mobile to desktop.
-- **💾 Automatic Database Setup:** The SQLite database (`blog.db`) initializes automatically with 8 high-quality sample posts on the first run.
-- **✉️ Contact Form Simulation:** A beautifully designed contact page that safely simulates message sending (perfect for GitHub demonstrations!).
+- **Editorial Broadsheet Home (`/`)**
+  - Masthead showcase with live dispatch count, instant keyword search, section shortcuts, lead story contrast spotlight, kinetic topic ribbon, curated highlights, and a numbered archive preview index.
+- **Full Editorial Archive (`/blog`)**
+  - Browse all published dispatches, filter across 6 categories, sort by **Newest First** or **Most Liked**, filter by keyword, or toggle **Saved Only** to view your bookmarked reading list.
+- **Interactive Reading Room (`/post/:post_id`)**
+  - Reading-time indicator, live scroll reading progress, reader text-size toggle, bookmarking (**Saved Shelf** persisted via `localStorage`), copy-link sharing, live applause/likes, and reader comments.
+- **Split-Pane Draft & Publish Studio (`/create`)**
+  - Real-time **Live Reader Preview** alongside the manuscript editor, automatic word-count and reading-time telemetry, category autocomplete, and curated local cover presets.
+- **Live Quasar AI Help Popup (Site-Wide)**
+  - A floating **Ask Quasar AI** dialog available on every page, linked directly to [Quasar AI](https://quasar-theaichatbot.vercel.app/). Visitors can ask questions about site navigation, saved shelves, or publishing requirements, with conversation context preserved across page transitions via `sessionStorage`.
 
-## 🛠️ Built With
+---
+
+## 🤖 Quasar AI Integration
+
+Chronicle connects to the live Quasar AI endpoint (`https://quasar-theaichatbot.vercel.app/api/chat`) over Server-Sent Events (SSE) and JSON for two distinct workflows:
+
+1. **Automated Pre-Publish Moderation (`POST /api/posts/review-and-publish`)**
+   - Clicking **Review with Quasar AI & Publish** wraps the untrusted draft fields inside sanitized `<user_blog_data>` XML boundaries (neutralizing tag-injection attempts) and asks Quasar to score the post from `1` to `10` across safety, completeness, readability, spam, and title-body alignment:
+     - `APPROVED` (`ready_to_publish: true`) — Article publishes immediately and redirects to `/post/:id`.
+     - `NEEDS_MODIFICATION` (`ready_to_publish: false`) — Draft stays safely in the editor while Quasar displays its score, summary, and specific fix suggestions inline.
+     - `REJECTED` (`ready_to_publish: false`) — Blocked due to policy/safety violations, exposed credentials/PII, or spam.
+2. **Interactive Site & Publishing Assistant (`POST /api/quasar/ask`)**
+   - Grounds visitor questions in Chronicle's live workflows and current route (`pagePath`) while isolating user text inside `<user_question>` delimiters.
+
+---
+
+## 🛠️ Tech Stack
 
 <div align="center">
-  <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python" />
-  <img src="https://img.shields.io/badge/flask-%23000.svg?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" />
-  <img src="https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-  <br>
-  <img src="https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/jinja-white.svg?style=for-the-badge&logo=jinja&logoColor=black" alt="Jinja" />
-  <img src="https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Express-141311?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
+  <img src="https://img.shields.io/badge/EJS-B4CA65?style=for-the-badge&logo=ejs&logoColor=black" alt="EJS" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Quasar_AI-E83E1E?style=for-the-badge&logoColor=white" alt="Quasar AI" />
 </div>
+
+---
+
+## 🔌 Routes & API Reference
+
+| Method & Path | Purpose |
+| :--- | :--- |
+| `GET /` | Broadsheet home page with lead spotlight, highlights, archive preview, search (`?q=`), and Saved Shelf |
+| `GET /blog` | Full article archive supporting `?category=`, `?sort=newest\|popular`, and `?q=` |
+| `GET /post/:post_id` | Individual article reader with comments, likes, bookmarks, and Quasar review metadata |
+| `GET /create` | Split-pane Draft & Publish Studio with live preview |
+| `POST /create` | Non-JS form fallback enforcing Quasar AI moderation before creating a post |
+| `POST /api/posts/review-and-publish` | Validates draft, runs Quasar AI moderation, publishes if `APPROVED`, or returns inline feedback |
+| `POST /api/quasar/ask` | Proxies visitor questions to live Quasar AI with session continuity and page context |
+| `POST /api/posts/:post_id/like` | Increments or decrements post likes (`{ delta: 1 \| -1 }`) |
+| `POST /api/posts/:post_id/comments` | Validates and prepends a new reader comment to a post |
+| `GET /about` | Editorial mission & platform overview |
+| `GET /contact` & `POST /contact` | Contact inquiry form |
+
+---
 
 ## 🚀 Getting Started
 
-Follow these simple steps to get a local copy up and running.
-
 ### Prerequisites
 
-You will need Python installed on your local machine. You can download it from [python.org](https://www.python.org/).
+- **Node.js 22+** and `npm`
 
-### Installation
+### Installation & Local Run
 
-1. **Clone the repository**
-
-   ```sh
-   git clone https://github.com/your-username/Chronicle--The-Blog-Post-Website.git
-   cd Chronicle--The-Blog-Post-Website
-   ```
-
-2. **Install the required packages**
-
-   The only major external dependency is Flask. You can install it via pip:
+1. **Install dependencies**
 
    ```sh
-   pip install Flask
+   npm install
    ```
 
-   *(Alternatively, if you use a virtual environment, activate it before running the install command).*
+2. **Configure environment variables (optional)**
 
-3. **Run the Application**
+   Copy `.env.example` to `.env` if you want to override the default live Quasar endpoint or custom review prompt:
+
+   ```env
+   QUASAR_AI_URL=https://quasar-theaichatbot.vercel.app/api/chat
+   QUASAR_REVIEW_PROMPT=
+   ```
+
+3. **Start the development server**
 
    ```sh
-   python app.py
+   npm run dev
    ```
 
-4. **View the Website**
+   Chronicle starts on **`http://localhost:3000`** (`0.0.0.0:3000`).
 
-   Open your web browser and navigate to:
+### Available Scripts
 
-   ```sh
-   http://127.0.0.1:5000/
-   ```
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts the Express + TypeScript server via `tsx server.ts` |
+| `npm run build` | Type-checks the project (`tsc --noEmit`) |
+| `npm run lint` | Runs TypeScript static verification (`tsc --noEmit`) |
+| `npm start` | Runs the production server (`tsx server.ts`) |
+| `npx tsx --test lib/quasar.test.ts lib/validation.test.ts` | Executes the 13 Node.js unit tests for Quasar integration & validation |
+
+---
 
 ## 📂 Project Structure
 
 ```text
-Chronicle--The-Blog-Post-Website/
-│
-├── app.py                # Main Flask application file and routes
-├── blog.db               # SQLite database (auto-generated)
-├── README.md             # Project documentation
-└── templates/            # HTML templates (Jinja2)
-    ├── about.html        # About page
-    ├── base.html         # Base layout with Tailwind config and global styles
-    ├── blog.html         # Blog listing and category filtering page
-    ├── contact.html      # Contact simulation page
-    ├── create.html       # Post creation form
-    ├── index.html        # Homepage with featured posts and search
-    └── post.html         # Individual post viewing page
+Chronicle/
+├── server.ts                    # Express server, page routes, and JSON APIs
+├── data/
+│   └── posts.ts                 # In-memory store seeded with 16 curated dispatches
+├── lib/
+│   ├── quasar.ts                # Live Quasar AI SSE client, review & help prompt builders
+│   ├── quasar.test.ts           # Unit tests for SSE parsing, verdicts, and prompt safety
+│   ├── validation.ts            # Post, comment, URL, and chatbot input validators
+│   └── validation.test.ts       # Unit tests for input and URL sanitization
+├── views/
+│   ├── partials/
+│   │   ├── header.ejs           # Global broadsheet header, typography & Tailwind config
+│   │   ├── cover.ejs            # Editorial photo & geometric typographic cover renderer
+│   │   └── footer.ejs           # Footer + floating Quasar AI Help popup widget
+│   ├── index.ejs                # Broadsheet homepage
+│   ├── blog.ejs                 # Filterable editorial archive
+│   ├── post.ejs                 # Article reader with likes, bookmarks & comments
+│   ├── create.ejs               # Split-pane Draft & Publish Studio
+│   ├── about.ejs                # About Chronicle page
+│   └── contact.ejs              # Contact page
+├── src/assets/images/           # Local editorial cover photography assets
+├── .env.example                 # Example environment variables
+├── metadata.json                # Application metadata
+├── package.json                 # Dependencies and scripts
+└── tsconfig.json                # TypeScript configuration
 ```
-
-## 📸 Sneak Peek
-
-*The interface focuses on digital minimalism, user tranquility, and high-contrast typography, offering a frictionless experience for both readers and writers.*
 
 ---
 
 <div align="center">
-  <i>Designed and built for a fantastic reading experience.</i>
+  <i>Chronicle &mdash; Independent essays &amp; open publishing, verified by Quasar AI.</i>
 </div>
