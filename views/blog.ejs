@@ -1,0 +1,157 @@
+<%- include('partials/header') %>
+
+<section class="border-b border-hairline bg-limestone/45">
+    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-12">
+        <p class="text-xs font-mono tabular-nums text-vermilion font-medium mb-2">
+            Complete Catalog &middot; <%= posts.length %> <%= posts.length === 1 ? 'Dispatch' : 'Dispatches' %>
+        </p>
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+                <h1 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-ink">Editorial Archive</h1>
+                <p class="text-sm md:text-base text-muted mt-2 max-w-xl">
+                    Filter dispatches by discipline, popularity, or your personal saved reading shelf.
+                </p>
+            </div>
+
+            <!-- Search & Sort Controls -->
+            <form action="/blog" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                <% if (current_category) { %>
+                    <input type="hidden" name="category" value="<%= current_category %>">
+                <% } %>
+                <label for="blog-search" class="sr-only">Filter articles by keyword</label>
+                <input id="blog-search" type="text" name="q" value="<%= search_query || '' %>" placeholder="Filter by keyword..."
+                       class="sm:w-64 bg-white border border-hairline rounded-md px-4 py-2.5 text-sm text-ink placeholder-muted/70 focus:outline-none focus:border-ink">
+                <label for="blog-sort" class="sr-only">Sort articles</label>
+                <select id="blog-sort" name="sort" onchange="this.form.submit()"
+                        class="bg-white border border-hairline rounded-md px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-ink">
+                    <option value="newest" <%= current_sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+                    <option value="popular" <%= current_sort === 'popular' ? 'selected' : '' %>>Most Liked</option>
+                </select>
+                <button type="submit" class="px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-semibold hover:bg-vermilion transition-colors whitespace-nowrap shrink-0">
+                    Apply
+                </button>
+            </form>
+        </div>
+
+        <!-- Interactive Category Segmented Controls & Saved Filter -->
+        <div class="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/blog?sort=<%= current_sort %><%= search_query ? '&q=' + encodeURIComponent(search_query) : '' %>"
+                   class="px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap <%= !current_category ? 'bg-ink text-paper' : 'bg-paper border border-hairline text-muted hover:text-ink hover:border-ink' %>">
+                    All Posts
+                </a>
+                <% for (const cat of categories) { %>
+                <a href="/blog?category=<%= encodeURIComponent(cat.category) %>&sort=<%= current_sort %><%= search_query ? '&q=' + encodeURIComponent(search_query) : '' %>"
+                   class="px-4 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap <%= current_category === cat.category ? 'bg-ink text-paper' : 'bg-paper border border-hairline text-muted hover:text-ink hover:border-ink' %>">
+                    <%= cat.category %>
+                </a>
+                <% } %>
+            </div>
+
+            <button id="toggle-saved-filter" type="button" aria-pressed="false"
+                    class="px-4 py-2 rounded-md text-xs font-semibold border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                Saved Only (<span id="archive-saved-count">0</span>)
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-[1280px] mx-auto px-5 md:px-10 py-12">
+    <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <% if (posts && posts.length > 0) { %>
+            <% for (const post of posts) { %>
+            <a href="/post/<%= post.id %>" data-article-id="<%= post.id %>"
+               class="archive-card group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+                <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
+                <div class="p-6 flex flex-col flex-grow">
+                    <div class="flex items-center gap-2 text-xs font-mono tabular-nums text-muted mb-2.5">
+                        <span class="text-vermilion font-medium"><%= post.category %></span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span><%= post.reading_minutes %> min read</span>
+                        <% if (typeof post.quasar_score === 'number') { %>
+                            <span aria-hidden="true">&middot;</span>
+                            <span class="text-emeraldInk">Quasar <%= post.quasar_score %>/10</span>
+                        <% } %>
+                    </div>
+                    <h2 class="font-serif text-xl font-bold text-ink group-hover:text-vermilion transition-colors leading-snug mb-2 text-balance">
+                        <%= post.title %>
+                    </h2>
+                    <p class="text-sm text-muted line-clamp-2 leading-relaxed mb-5"><%= post.summary %></p>
+                    <div class="mt-auto pt-3 border-t border-hairline flex items-center justify-between text-xs font-mono tabular-nums text-muted">
+                        <span><%= post.likes %> likes &middot; <%= post.comments.length %> comments</span>
+                        <span class="font-sans font-semibold text-ink group-hover:text-vermilion transition-colors">Read &rarr;</span>
+                    </div>
+                </div>
+            </a>
+            <% } %>
+        <% } else { %>
+            <div class="col-span-full py-16 text-center border border-hairline bg-limestone/40">
+                <p class="font-serif text-xl text-ink mb-2">No articles match your current filter.</p>
+                <a href="/blog" class="inline-flex mt-3 px-5 py-2.5 bg-ink text-paper text-xs font-semibold rounded-md hover:bg-vermilion transition-colors">
+                    Reset Filters
+                </a>
+            </div>
+        <% } %>
+    </div>
+
+    <div id="saved-empty-state" class="hidden py-16 text-center border border-hairline bg-limestone/40">
+        <p class="font-serif text-xl text-ink mb-2">No saved articles in this view</p>
+        <p class="text-sm text-muted mb-4">Open any article and click Save Article to add it to your reading shelf.</p>
+        <button id="reset-saved-filter" type="button" class="px-5 py-2.5 bg-ink text-paper text-xs font-semibold rounded-md hover:bg-vermilion transition-colors">
+            Show All Articles
+        </button>
+    </div>
+</section>
+
+<script>
+(() => {
+    const toggleBtn = document.getElementById('toggle-saved-filter');
+    const resetBtn = document.getElementById('reset-saved-filter');
+    const countSpan = document.getElementById('archive-saved-count');
+    const emptyState = document.getElementById('saved-empty-state');
+    const cards = Array.from(document.querySelectorAll('.archive-card'));
+
+    function getBookmarks() {
+        try {
+            return new Set(JSON.parse(localStorage.getItem('chronicle_bookmarks') || '[]').map(String));
+        } catch {
+            return new Set();
+        }
+    }
+
+    const saved = getBookmarks();
+    const visibleSavedCount = cards.filter((c) => saved.has(c.getAttribute('data-article-id'))).length;
+    if (countSpan) countSpan.textContent = String(visibleSavedCount);
+
+    let savedOnly = false;
+    function applyFilter() {
+        let shown = 0;
+        for (const card of cards) {
+            const id = card.getAttribute('data-article-id');
+            const match = !savedOnly || saved.has(id);
+            card.classList.toggle('hidden', !match);
+            if (match) shown++;
+        }
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', String(savedOnly));
+            toggleBtn.classList.toggle('bg-vermilion', savedOnly);
+            toggleBtn.classList.toggle('text-white', savedOnly);
+            toggleBtn.classList.toggle('border-vermilion', savedOnly);
+        }
+        if (emptyState) {
+            emptyState.classList.toggle('hidden', !(savedOnly && shown === 0));
+        }
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+        savedOnly = !savedOnly;
+        applyFilter();
+    });
+    resetBtn?.addEventListener('click', () => {
+        savedOnly = false;
+        applyFilter();
+    });
+})();
+</script>
+
+<%- include('partials/footer') %>

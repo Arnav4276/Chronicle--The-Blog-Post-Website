@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicle</title>
+    <meta name="description" content="An interactive modernist editorial publication powered by Quasar AI review.">
+    <meta property="og:title" content="Chronicle">
+    <meta property="og:description" content="An interactive modernist editorial publication powered by Quasar AI review.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#FAF7EF',
+                        limestone: '#F1EBE0',
+                        hairline: '#DDD4C3',
+                        ink: '#141311',
+                        muted: '#57534E',
+                        vermilion: '#E83E1E',
+                        lapis: '#1E40AF',
+                        emeraldInk: '#0F766E'
+                    },
+                    fontFamily: {
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #FAF7EF;
+            color: #141311;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .text-balance {
+            text-wrap: balance;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .editorial-dropcap > p:first-of-type::first-letter,
+        .editorial-dropcap-text::first-letter {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 3.4rem;
+            font-weight: 700;
+            line-height: 0.85;
+            float: left;
+            margin-right: 0.75rem;
+            margin-top: 0.2rem;
+            color: #E83E1E;
+        }
+        .editorial-card-media img {
+            transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .editorial-card-media img {
+            transform: scale(1.03);
+        }
+        @keyframes marqueeSlide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeSlide 32s linear infinite;
+        }
+        .marquee-wrap:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .marquee-track { animation: none; }
+            .editorial-card-media img { transition: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink selection:bg-vermilion selection:text-white">
+
+    <!-- Top Bar Contract: 3 zones (Brand wordmark — 4 nav links — 1 primary CTA) -->
+    <header class="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-hairline">
+        <div class="max-w-[1280px] mx-auto px-5 md:px-10 h-16 flex items-center justify-between gap-8">
+            <!-- Zone 1: Single text wordmark -->
+            <a href="/" class="font-serif text-2xl font-bold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-vermilion transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion">
+                Chronicle
+            </a>
+
+            <!-- Zone 2: Single-line navigation links -->
+            <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+                <a href="/" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Home</a>
+                <a href="/blog" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/blog' || currentPath.startsWith('/post/') ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Archive</a>
+                <a href="/about" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/about' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">About</a>
+                <a href="/contact" class="whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 <%= currentPath === '/contact' ? 'border-vermilion text-ink font-semibold' : 'border-transparent hover:text-ink hover:border-ink/40' %>">Contact</a>
+            </nav>
+
+            <!-- Zone 3: 1 primary CTA (+ mobile menu trigger on small screens) -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle menu"
+                        class="md:hidden inline-flex items-center justify-center px-3 py-2 text-xs font-semibold border border-hairline text-ink rounded-md hover:border-ink transition-colors">
+                    Menu
+                </button>
+                <a href="/create" class="inline-flex items-center justify-center px-4 py-2 text-xs md:text-sm font-semibold bg-vermilion text-white rounded-md hover:bg-[#cf3214] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                    Write Article
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile navigation drawer -->
+        <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-hairline bg-paper px-5 py-3">
+            <nav aria-label="Mobile" class="flex flex-wrap items-center gap-5 text-sm font-medium text-muted">
+                <a href="/" class="py-1.5 <%= currentPath === '/' ? 'text-vermilion font-semibold' : 'text-ink' %>">Home</a>
+                <a href="/blog" class="py-1.5 <%= currentPath === '/blog' || currentPath.startsWith('/post/') ? 'text-vermilion font-semibold' : 'text-ink' %>">Archive</a>
+                <a href="/about" class="py-1.5 <%= currentPath === '/about' ? 'text-vermilion font-semibold' : 'text-ink' %>">About</a>
+                <a href="/contact" class="py-1.5 <%= currentPath === '/contact' ? 'text-vermilion font-semibold' : 'text-ink' %>">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full">

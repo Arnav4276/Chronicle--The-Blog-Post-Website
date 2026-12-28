@@ -1,0 +1,297 @@
+    </main>
+
+    <footer class="border-t border-hairline bg-limestone/60 mt-20">
+        <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+                <a href="/" class="font-serif text-xl font-bold tracking-tight text-ink">Chronicle</a>
+                <p class="text-sm text-muted mt-1">Independent essays and global dispatches, reviewed for clarity by Quasar AI.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-6 text-sm text-muted">
+                <a href="/" class="hover:text-ink transition-colors">Home</a>
+                <a href="/blog" class="hover:text-ink transition-colors">Archive</a>
+                <a href="/about" class="hover:text-ink transition-colors">About</a>
+                <a href="/contact" class="hover:text-ink transition-colors">Contact</a>
+                <a href="/create" class="text-vermilion font-semibold hover:underline underline-offset-4">Write Article</a>
+            </div>
+        </div>
+        <div class="border-t border-hairline">
+            <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+                <span>&copy; 2026 Chronicle Broadsheet</span>
+                <span class="font-mono tabular-nums">Edition 2026 &middot; Open Publishing</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quasar AI Help Popup Widget (Available across all pages) -->
+    <div id="quasar-widget-root">
+        <button id="quasar-chat-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="quasar-chat-panel"
+                class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 bg-ink text-paper border border-ink rounded-md shadow-lg hover:bg-vermilion hover:border-vermilion transition-colors text-xs md:text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion">
+            <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+            </svg>
+            <span>Ask Quasar AI</span>
+        </button>
+
+        <section id="quasar-chat-panel"
+                 role="dialog"
+                 aria-label="Quasar AI Website &amp; Publishing Assistant"
+                 class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:w-[400px] max-h-[78vh] flex flex-col bg-paper border border-ink shadow-2xl rounded-md overflow-hidden">
+            <div class="bg-ink text-paper px-4 py-3 flex items-center justify-between gap-2 border-b border-ink shrink-0">
+                <div class="min-w-0">
+                    <h2 class="font-serif text-base font-bold text-white leading-tight">Quasar AI Help</h2>
+                    <p class="text-[11px] font-mono text-stone-300 whitespace-nowrap">Live Publishing Guide</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="<%= typeof quasarLiveUrl !== 'undefined' ? quasarLiveUrl : 'https://quasar-theaichatbot.vercel.app/' %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="text-[11px] font-mono text-[#FF6B4A] hover:text-white underline underline-offset-2 whitespace-nowrap">
+                        Live Quasar &nearr;
+                    </a>
+                    <button id="quasar-chat-clear"
+                            type="button"
+                            class="hidden text-[11px] font-mono text-stone-300 hover:text-white transition-colors">
+                        Clear
+                    </button>
+                    <button id="quasar-chat-close"
+                            type="button"
+                            aria-label="Close Quasar AI assistant"
+                            class="text-stone-300 hover:text-white text-lg leading-none px-1.5 py-0.5 rounded transition-colors">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <div id="quasar-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper min-h-[250px] max-h-[420px]">
+                <div class="bg-limestone/80 border border-hairline rounded-md px-3.5 py-2.5 text-sm text-ink leading-relaxed">
+                    Hi! I&rsquo;m Quasar AI, connected live to Chronicle. Ask me anything about browsing essays, saving to your shelf, or getting your article approved in the Publishing Studio.
+                </div>
+                <div id="quasar-quick-prompts" class="space-y-1.5 pt-1">
+                    <p class="text-[11px] font-mono text-muted">Common questions:</p>
+                    <button type="button" data-quasar-quick="How does Quasar AI review my blog post before publishing?"
+                            class="w-full text-left text-xs px-3 py-2 rounded-md border border-hairline bg-limestone/50 text-ink hover:border-ink transition-colors">
+                        How does Quasar AI review my blog post?
+                    </button>
+                    <button type="button" data-quasar-quick="Why might my draft need modification instead of publishing right away?"
+                            class="w-full text-left text-xs px-3 py-2 rounded-md border border-hairline bg-limestone/50 text-ink hover:border-ink transition-colors">
+                        Why might a draft need modification?
+                    </button>
+                    <button type="button" data-quasar-quick="How do category filters, likes, and Saved Shelf bookmarks work?"
+                            class="w-full text-left text-xs px-3 py-2 rounded-md border border-hairline bg-limestone/50 text-ink hover:border-ink transition-colors">
+                        How do filters and Saved Shelf bookmarks work?
+                    </button>
+                </div>
+            </div>
+
+            <form id="quasar-chat-form" class="border-t border-hairline bg-limestone/50 p-3 flex items-center gap-2 shrink-0">
+                <label for="quasar-chat-input" class="sr-only">Ask Quasar AI a question</label>
+                <input id="quasar-chat-input"
+                       type="text"
+                       required
+                       maxlength="1000"
+                       placeholder="Ask about publishing or site features..."
+                       class="flex-1 min-w-0 bg-white border border-hairline rounded-md px-3 py-2 text-sm text-ink placeholder-muted/70 focus:outline-none focus:border-ink">
+                <button id="quasar-chat-send"
+                        type="submit"
+                        class="px-4 py-2 bg-vermilion text-white text-xs font-semibold rounded-md hover:bg-[#cf3214] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0">
+                    Ask
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        (() => {
+            const btn = document.getElementById('mobile-nav-toggle');
+            const drawer = document.getElementById('mobile-nav-drawer');
+            btn?.addEventListener('click', () => {
+                if (!drawer) return;
+                const open = !drawer.classList.contains('hidden');
+                drawer.classList.toggle('hidden', open);
+                btn.setAttribute('aria-expanded', String(!open));
+            });
+
+            const STORAGE_KEY = 'chronicle_quasar_chat_v1';
+            const trigger = document.getElementById('quasar-chat-trigger');
+            const panel = document.getElementById('quasar-chat-panel');
+            const closeBtn = document.getElementById('quasar-chat-close');
+            const clearBtn = document.getElementById('quasar-chat-clear');
+            const messagesEl = document.getElementById('quasar-chat-messages');
+            const quickWrap = document.getElementById('quasar-quick-prompts');
+            const form = document.getElementById('quasar-chat-form');
+            const input = document.getElementById('quasar-chat-input');
+            const sendBtn = document.getElementById('quasar-chat-send');
+
+            let chatState = { sessionId: '', messages: [] };
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.messages)) {
+                        chatState = {
+                            sessionId: typeof parsed.sessionId === 'string' ? parsed.sessionId : '',
+                            messages: parsed.messages.slice(-20),
+                        };
+                    }
+                }
+            } catch {
+                chatState = { sessionId: '', messages: [] };
+            }
+
+            function saveState() {
+                try {
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        sessionId: chatState.sessionId,
+                        messages: chatState.messages.slice(-20),
+                    }));
+                } catch {}
+            }
+
+            function createMessageElement(role, text, isError) {
+                const row = document.createElement('div');
+                row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+                const bubble = document.createElement('div');
+                if (role === 'user') {
+                    bubble.className = 'max-w-[85%] bg-ink text-paper rounded-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line';
+                } else if (isError) {
+                    bubble.className = 'max-w-[90%] bg-red-50 border border-vermilion text-vermilion rounded-md px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line';
+                } else {
+                    bubble.className = 'max-w-[90%] bg-limestone/80 border border-hairline text-ink rounded-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line';
+                }
+                bubble.textContent = text;
+                row.appendChild(bubble);
+                return row;
+            }
+
+            function renderMessages() {
+                if (!messagesEl) return;
+                Array.from(messagesEl.querySelectorAll('.quasar-dynamic-msg')).forEach((el) => el.remove());
+
+                if (quickWrap) {
+                    quickWrap.classList.toggle('hidden', chatState.messages.length > 0);
+                }
+                if (clearBtn) {
+                    clearBtn.classList.toggle('hidden', chatState.messages.length === 0);
+                }
+
+                for (const msg of chatState.messages) {
+                    const node = createMessageElement(msg.role, msg.text, Boolean(msg.isError));
+                    node.classList.add('quasar-dynamic-msg');
+                    messagesEl.appendChild(node);
+                }
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+
+            function setOpen(isOpen) {
+                if (!panel || !trigger) return;
+                panel.classList.toggle('hidden', !isOpen);
+                trigger.classList.toggle('hidden', isOpen);
+                trigger.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) {
+                    renderMessages();
+                    input?.focus();
+                } else {
+                    trigger.focus();
+                }
+            }
+
+            trigger?.addEventListener('click', () => setOpen(true));
+            closeBtn?.addEventListener('click', () => setOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
+                    setOpen(false);
+                }
+            });
+
+            clearBtn?.addEventListener('click', () => {
+                chatState = { sessionId: '', messages: [] };
+                saveState();
+                renderMessages();
+            });
+
+            let pending = false;
+            async function submitQuestion(rawQuestion) {
+                const question = rawQuestion.trim();
+                if (!question || pending) return;
+
+                pending = true;
+                if (sendBtn) sendBtn.disabled = true;
+                if (input) input.value = '';
+
+                chatState.messages.push({ role: 'user', text: question });
+                saveState();
+                renderMessages();
+
+                let thinkingNode = null;
+                if (messagesEl) {
+                    thinkingNode = document.createElement('div');
+                    thinkingNode.className = 'quasar-dynamic-msg flex justify-start';
+                    const box = document.createElement('div');
+                    box.className = 'bg-limestone/60 border border-hairline text-muted rounded-md px-3.5 py-2 text-xs italic';
+                    box.textContent = 'Quasar AI is typing...';
+                    thinkingNode.appendChild(box);
+                    messagesEl.appendChild(thinkingNode);
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                }
+
+                try {
+                    const resp = await fetch('/api/quasar/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            question,
+                            sessionId: chatState.sessionId || undefined,
+                            pagePath: window.location.pathname,
+                        }),
+                    });
+                    const data = await resp.json();
+                    thinkingNode?.remove();
+
+                    if (resp.ok && typeof data.reply === 'string') {
+                        if (typeof data.sessionId === 'string') {
+                            chatState.sessionId = data.sessionId;
+                        }
+                        chatState.messages.push({ role: 'assistant', text: data.reply });
+                    } else {
+                        chatState.messages.push({
+                            role: 'assistant',
+                            text: data.error || 'Unable to get a reply right now. You can also open Live Quasar directly.',
+                            isError: true,
+                        });
+                    }
+                } catch {
+                    thinkingNode?.remove();
+                    chatState.messages.push({
+                        role: 'assistant',
+                        text: 'Network error contacting Quasar AI. Please try again.',
+                        isError: true,
+                    });
+                } finally {
+                    pending = false;
+                    if (sendBtn) sendBtn.disabled = false;
+                    saveState();
+                    renderMessages();
+                    input?.focus();
+                }
+            }
+
+            form?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!input) return;
+                submitQuestion(input.value);
+            });
+
+            document.querySelectorAll('[data-quasar-quick]').forEach((qBtn) => {
+                qBtn.addEventListener('click', () => {
+                    const text = qBtn.getAttribute('data-quasar-quick') || '';
+                    submitQuestion(text);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

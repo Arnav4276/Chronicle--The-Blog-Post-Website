@@ -1,0 +1,388 @@
+<%- include('partials/header') %>
+
+<section class="border-b border-hairline bg-limestone/45">
+    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-8 md:py-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+            <p class="text-xs font-mono text-vermilion font-medium mb-2">Publishing Workbench</p>
+            <h1 class="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink">Draft &amp; Publish Studio</h1>
+        </div>
+        <p class="text-sm text-muted max-w-md">
+            Write on the left, inspect your live broadsheet layout on the right, and submit to Quasar AI for automated editorial verification.
+        </p>
+    </div>
+</section>
+
+<section class="max-w-[1280px] mx-auto px-5 md:px-10 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+        <!-- Left 7 cols: Manuscript Editor -->
+        <div class="lg:col-span-7">
+            <div id="form-status-banner"
+                 class="w-full mb-6 rounded-md px-5 py-3.5 border text-sm <%= typeof error !== 'undefined' && error ? 'bg-red-50 border-vermilion text-vermilion' : 'hidden' %>">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <%= error %>
+                <% } %>
+            </div>
+
+            <form id="publish-form" method="POST" action="/create" class="space-y-6">
+                <div>
+                    <label for="post-title" class="block text-xs font-semibold text-ink mb-2">Article Title</label>
+                    <input id="post-title" type="text" name="title" required maxlength="200"
+                           value="<%= typeof draft !== 'undefined' && draft?.title ? draft.title : '' %>"
+                           placeholder="Give your article a clear, compelling title"
+                           class="w-full bg-white border border-hairline rounded-md px-4 py-3 text-base font-serif text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="post-category" class="block text-xs font-semibold text-ink mb-2">Category</label>
+                        <input id="post-category" type="text" name="category" list="category-suggestions" required maxlength="60"
+                               value="<%= typeof draft !== 'undefined' && draft?.category ? draft.category : '' %>"
+                               placeholder="e.g. Technology"
+                               class="w-full bg-white border border-hairline rounded-md px-4 py-3 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
+                        <datalist id="category-suggestions">
+                            <% for (const cat of (typeof categories !== 'undefined' ? categories : ['Technology', 'Environment', 'Finance', 'Culture', 'Science', 'Design'])) { %>
+                                <option value="<%= cat %>"></option>
+                            <% } %>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label for="post-image-url" class="block text-xs font-semibold text-ink mb-2">Cover Image URL</label>
+                        <input id="post-image-url" type="text" name="image_url" required
+                               value="<%= typeof draft !== 'undefined' && draft?.image_url ? draft.image_url : '' %>"
+                               placeholder="https://... or pick an editorial cover below"
+                               class="w-full bg-white border border-hairline rounded-md px-4 py-3 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
+                        <div class="flex flex-wrap gap-2 mt-2.5">
+                            <button type="button" data-preset-url="/src/assets/images/cover_ai_network_1798467852356.jpg"
+                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                Tech Cover
+                            </button>
+                            <button type="button" data-preset-url="/src/assets/images/cover_quantum_optics_1798468971365.jpg"
+                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                Science Cover
+                            </button>
+                            <button type="button" data-preset-url="/src/assets/images/cover_typography_craft_1798468970669.jpg"
+                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                Editorial Design
+                            </button>
+                            <button type="button" data-preset-url="/src/assets/images/cover_circular_cities_1798468971501.jpg"
+                                    class="text-xs px-3 py-1.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors whitespace-nowrap">
+                                Circular Cities
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="post-summary" class="block text-xs font-semibold text-ink mb-2">Summary Deck</label>
+                    <input id="post-summary" type="text" name="summary" required maxlength="500"
+                           value="<%= typeof draft !== 'undefined' && draft?.summary ? draft.summary : '' %>"
+                           placeholder="A concise 1-2 sentence overview of your article"
+                           class="w-full bg-white border border-hairline rounded-md px-4 py-3 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="post-content" class="block text-xs font-semibold text-ink">Manuscript</label>
+                        <span id="draft-metrics" class="text-xs font-mono tabular-nums text-muted">0 words &middot; 1 min read</span>
+                    </div>
+                    <textarea id="post-content" name="content" required rows="14" maxlength="50000"
+                              placeholder="Write your full article here..."
+                              class="w-full bg-white border border-hairline rounded-md px-4 py-3.5 text-[15px] leading-relaxed text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors resize-y"><%= typeof draft !== 'undefined' && draft?.content ? draft.content : '' %></textarea>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <p class="text-xs text-muted">
+                        Checked automatically by Quasar AI before going live.
+                    </p>
+                    <button id="publish-btn" type="submit"
+                            class="px-6 py-3 bg-vermilion text-white font-semibold text-sm rounded-md hover:bg-[#cf3214] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap">
+                        Review with Quasar AI &amp; Publish
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right 5 cols: Quasar Review Desk & Live Broadsheet Preview -->
+        <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+            <!-- Quasar Review Feedback Panel -->
+            <div id="quasar-feedback"
+                 class="border p-6 <%= typeof review !== 'undefined' && review ? (review.status === 'REJECTED' ? 'bg-red-50 border-vermilion' : 'bg-amber-50 border-amber-600') : 'hidden' %>">
+                <% if (typeof review !== 'undefined' && review) { %>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <span class="text-xs font-mono font-semibold uppercase tracking-wider <%= review.status === 'REJECTED' ? 'text-vermilion' : 'text-amber-800' %>">
+                            <%= review.status === 'REJECTED' ? 'Not Ready — Rejected' : 'Needs Modification' %>
+                        </span>
+                        <span class="text-xs font-mono tabular-nums font-semibold text-ink">Score: <%= review.overall_score %>/10</span>
+                    </div>
+                    <p class="text-ink text-sm leading-relaxed mb-4"><%= review.summary %></p>
+                    <% if (review.issues && review.issues.length > 0) { %>
+                        <div class="divide-y divide-hairline border-t border-hairline">
+                            <% for (const issue of review.issues) { %>
+                            <div class="py-3">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-mono font-semibold text-ink"><%= issue.category %></span>
+                                    <span class="text-xs font-mono text-muted"><%= issue.severity %> priority</span>
+                                </div>
+                                <p class="text-sm text-ink mb-1"><%= issue.detail %></p>
+                                <p class="text-xs text-muted"><strong class="text-ink">How to fix:</strong> <%= issue.suggestion %></p>
+                            </div>
+                            <% } %>
+                        </div>
+                    <% } %>
+                <% } %>
+            </div>
+
+            <!-- Live Broadsheet Preview -->
+            <div class="border border-hairline bg-paper">
+                <div class="px-5 py-3 border-b border-hairline bg-limestone/60 flex items-center justify-between">
+                    <span class="text-xs font-mono font-medium text-ink">Live Reader Preview</span>
+                    <span id="preview-read-badge" class="text-xs font-mono tabular-nums text-muted">1 min read</span>
+                </div>
+
+                <div id="cover-preview-wrap" class="hidden w-full h-44 border-b border-hairline overflow-hidden bg-ink">
+                    <img id="cover-preview-img" src="" alt="Cover preview" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                </div>
+
+                <div class="p-6">
+                    <div id="preview-meta" class="text-xs font-mono text-vermilion mb-2">Technology</div>
+                    <h2 id="preview-title" class="font-serif text-2xl font-bold text-ink leading-snug mb-2">
+                        Your article headline will appear here
+                    </h2>
+                    <p id="preview-summary" class="text-sm text-muted leading-relaxed mb-4">
+                        Add a short deck summary to introduce readers to your perspective.
+                    </p>
+                    <p id="preview-excerpt" class="text-xs text-muted/80 leading-relaxed line-clamp-4 border-t border-hairline pt-4">
+                        Start typing in the manuscript pane to preview your opening lines...
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<script>
+(() => {
+  const form = document.getElementById('publish-form');
+  const titleInput = document.getElementById('post-title');
+  const categoryInput = document.getElementById('post-category');
+  const imageInput = document.getElementById('post-image-url');
+  const summaryInput = document.getElementById('post-summary');
+  const contentInput = document.getElementById('post-content');
+  const draftMetrics = document.getElementById('draft-metrics');
+  const publishBtn = document.getElementById('publish-btn');
+  const feedbackEl = document.getElementById('quasar-feedback');
+  const bannerEl = document.getElementById('form-status-banner');
+  const previewWrap = document.getElementById('cover-preview-wrap');
+  const previewImg = document.getElementById('cover-preview-img');
+
+  const previewMeta = document.getElementById('preview-meta');
+  const previewTitle = document.getElementById('preview-title');
+  const previewSummary = document.getElementById('preview-summary');
+  const previewExcerpt = document.getElementById('preview-excerpt');
+  const previewReadBadge = document.getElementById('preview-read-badge');
+
+  function updateLivePreview() {
+    if (contentInput && draftMetrics) {
+      const words = contentInput.value.trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      draftMetrics.textContent = words + (words === 1 ? ' word' : ' words') + ' \u00B7 ' + mins + ' min read';
+      if (previewReadBadge) previewReadBadge.textContent = mins + ' min read';
+    }
+    if (previewMeta && categoryInput) {
+      previewMeta.textContent = categoryInput.value.trim() || 'Section';
+    }
+    if (previewTitle && titleInput) {
+      previewTitle.textContent = titleInput.value.trim() || 'Your article headline will appear here';
+    }
+    if (previewSummary && summaryInput) {
+      previewSummary.textContent = summaryInput.value.trim() || 'Add a short deck summary to introduce readers to your perspective.';
+    }
+    if (previewExcerpt && contentInput) {
+      previewExcerpt.textContent = contentInput.value.trim() || 'Start typing in the manuscript pane to preview your opening lines...';
+    }
+  }
+
+  function updateCoverPreview() {
+    if (!imageInput || !previewWrap || !previewImg) return;
+    const val = imageInput.value.trim();
+    if (val.startsWith('/src/assets/images/') && !val.includes('..')) {
+      previewImg.src = val;
+      previewWrap.classList.remove('hidden');
+      return;
+    }
+    try {
+      const parsed = new URL(val);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        previewImg.src = parsed.href;
+        previewWrap.classList.remove('hidden');
+        return;
+      }
+    } catch {}
+    previewWrap.classList.add('hidden');
+  }
+
+  document.querySelectorAll('[data-preset-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!imageInput) return;
+      imageInput.value = btn.getAttribute('data-preset-url') || '';
+      updateCoverPreview();
+    });
+  });
+
+  [titleInput, categoryInput, summaryInput, contentInput].forEach((el) => {
+    el?.addEventListener('input', updateLivePreview);
+  });
+  imageInput?.addEventListener('input', updateCoverPreview);
+  updateLivePreview();
+  updateCoverPreview();
+
+  function showBanner(type, message) {
+    if (!bannerEl) return;
+    bannerEl.textContent = message;
+    bannerEl.className = 'w-full mb-6 rounded-md px-5 py-3.5 border text-sm ';
+    if (type === 'error') {
+      bannerEl.className += 'bg-red-50 border-vermilion text-vermilion';
+    } else if (type === 'success') {
+      bannerEl.className += 'bg-emerald-50 border-emeraldInk text-emeraldInk font-medium';
+    } else {
+      bannerEl.className += 'bg-limestone border-ink text-ink font-medium';
+    }
+  }
+
+  function renderQuasarReview(review) {
+    if (!feedbackEl) return;
+    feedbackEl.replaceChildren();
+
+    const isRejected = review.status === 'REJECTED';
+    const isApproved = review.ready_to_publish === true;
+
+    feedbackEl.className = 'border p-6 ';
+    if (isApproved) {
+      feedbackEl.className += 'bg-emerald-50 border-emeraldInk';
+    } else if (isRejected) {
+      feedbackEl.className += 'bg-red-50 border-vermilion';
+    } else {
+      feedbackEl.className += 'bg-amber-50 border-amber-700';
+    }
+
+    const header = document.createElement('div');
+    header.className = 'flex flex-wrap items-center justify-between gap-3 mb-3';
+
+    const statusLabel = document.createElement('span');
+    statusLabel.className = 'text-xs font-mono font-semibold uppercase tracking-wider ' + (
+      isApproved ? 'text-emeraldInk' : isRejected ? 'text-vermilion' : 'text-amber-900'
+    );
+    statusLabel.textContent = isApproved
+      ? 'Approved by Quasar AI'
+      : isRejected
+        ? 'Not Ready \u2014 Rejected'
+        : 'Needs Modification';
+
+    const score = document.createElement('span');
+    score.className = 'text-xs font-mono tabular-nums font-semibold text-ink';
+    score.textContent = 'Score: ' + review.overall_score + '/10';
+
+    header.appendChild(statusLabel);
+    header.appendChild(score);
+    feedbackEl.appendChild(header);
+
+    const summaryEl = document.createElement('p');
+    summaryEl.className = 'text-ink text-sm leading-relaxed mb-4';
+    summaryEl.textContent = review.summary;
+    feedbackEl.appendChild(summaryEl);
+
+    if (Array.isArray(review.issues) && review.issues.length > 0) {
+      const list = document.createElement('div');
+      list.className = 'divide-y divide-hairline border-t border-hairline';
+
+      for (const issue of review.issues) {
+        const card = document.createElement('div');
+        card.className = 'py-3';
+
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center justify-between gap-2 mb-1';
+
+        const cat = document.createElement('span');
+        cat.className = 'text-xs font-mono font-semibold text-ink';
+        cat.textContent = issue.category || 'review';
+
+        const sev = document.createElement('span');
+        sev.className = 'text-xs font-mono text-muted';
+        sev.textContent = (issue.severity || 'medium') + ' priority';
+
+        meta.appendChild(cat);
+        meta.appendChild(sev);
+
+        const detail = document.createElement('p');
+        detail.className = 'text-sm text-ink mb-1';
+        detail.textContent = issue.detail || '';
+
+        const suggestion = document.createElement('p');
+        suggestion.className = 'text-xs text-muted';
+        const label = document.createElement('strong');
+        label.className = 'text-ink';
+        label.textContent = 'How to fix: ';
+        suggestion.appendChild(label);
+        suggestion.appendChild(document.createTextNode(issue.suggestion || ''));
+
+        card.appendChild(meta);
+        card.appendChild(detail);
+        card.appendChild(suggestion);
+        list.appendChild(card);
+      }
+
+      feedbackEl.appendChild(list);
+    }
+
+    feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!titleInput || !categoryInput || !imageInput || !summaryInput || !contentInput || !publishBtn) return;
+
+    publishBtn.disabled = true;
+    publishBtn.textContent = 'Quasar AI is reviewing...';
+    showBanner('info', 'Sending your draft to Quasar AI for automated editorial & safety review...');
+    if (feedbackEl) feedbackEl.classList.add('hidden');
+
+    try {
+      const resp = await fetch('/api/posts/review-and-publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: titleInput.value,
+          category: categoryInput.value,
+          image_url: imageInput.value,
+          summary: summaryInput.value,
+          content: contentInput.value,
+        }),
+      });
+
+      const data = await resp.json();
+
+      if (data.published && data.postId) {
+        if (data.review) renderQuasarReview(data.review);
+        showBanner('success', 'Approved by Quasar AI! Publishing your article now...');
+        window.location.href = '/post/' + encodeURIComponent(String(data.postId));
+        return;
+      }
+
+      if (data.review) {
+        if (bannerEl) bannerEl.classList.add('hidden');
+        renderQuasarReview(data.review);
+      } else {
+        showBanner('error', data.error || 'Could not publish your draft.');
+      }
+    } catch {
+      showBanner('error', 'Unable to reach the server for Quasar AI review. Please try again.');
+    } finally {
+      publishBtn.disabled = false;
+      publishBtn.textContent = 'Review with Quasar AI & Publish';
+    }
+  });
+})();
+</script>
+
+<%- include('partials/footer') %>

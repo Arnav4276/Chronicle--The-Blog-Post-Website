@@ -1,0 +1,37 @@
+<%
+  const variant = post.plate_variant || (post.category === 'Environment' ? 'emerald' : (post.category === 'Finance' || post.category === 'Design') ? 'amber' : (post.category === 'Culture' || post.category === 'Science') ? 'cobalt' : 'vermilion');
+  const bgMap = {
+    cobalt: 'bg-[#1D3557] text-[#FAF7EF]',
+    emerald: 'bg-[#0F4C46] text-[#FAF7EF]',
+    amber: 'bg-[#8C3B19] text-[#FAF7EF]',
+    vermilion: 'bg-[#1B1917] text-[#FAF7EF]'
+  };
+  const accentStroke = variant === 'cobalt' ? '#93C5FD' : variant === 'emerald' ? '#5EEAD4' : variant === 'amber' ? '#FDBA74' : '#E83E1E';
+  const heightClass = typeof mediaHeightClass !== 'undefined' ? mediaHeightClass : 'h-60';
+%>
+<div class="editorial-card-media relative w-full <%= heightClass %> overflow-hidden <%= bgMap[variant] || bgMap.vermilion %>">
+    <% if (post.image_url) { %>
+        <img src="<%= post.image_url %>"
+             alt="<%= post.title %>"
+             referrerpolicy="no-referrer"
+             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+             class="w-full h-full object-cover">
+    <% } %>
+    <div class="<%= post.image_url ? 'hidden' : '' %> w-full h-full p-6 flex flex-col justify-between relative overflow-hidden">
+        <svg aria-hidden="true" viewBox="0 0 320 200" class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" preserveAspectRatio="none">
+            <circle cx="265" cy="48" r="76" fill="none" stroke="<%= accentStroke %>" stroke-width="1.5" />
+            <circle cx="265" cy="48" r="42" fill="none" stroke="<%= accentStroke %>" stroke-width="1" />
+            <line x1="0" y1="152" x2="320" y2="152" stroke="<%= accentStroke %>" stroke-width="1" />
+            <line x1="210" y1="0" x2="210" y2="200" stroke="<%= accentStroke %>" stroke-width="1" />
+        </svg>
+        <div class="relative z-10 flex items-center justify-between text-xs font-mono tabular-nums opacity-80">
+            <span><%= post.category %></span>
+            <span>No. <%= String(post.id).padStart(2, '0') %></span>
+        </div>
+        <div class="relative z-10">
+            <p class="font-serif text-xl md:text-2xl font-semibold leading-snug text-balance max-w-sm">
+                <%= post.title %>
+            </p>
+        </div>
+    </div>
+</div>

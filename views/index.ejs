@@ -1,0 +1,326 @@
+<%- include('partials/header') %>
+
+<!-- Broadsheet Masthead Hero -->
+<section class="border-b border-hairline">
+    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div class="lg:col-span-8">
+                <p class="text-xs font-mono tabular-nums text-vermilion font-medium mb-3">
+                    Independent Broadsheet &middot; <%= typeof totalPostsCount === 'number' ? totalPostsCount : (featured ? (posts.length + archivePosts.length + 1) : posts.length) %> Dispatches Available
+                </p>
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-ink text-balance max-w-3xl">
+                    From local advancements to global changes.
+                </h1>
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-4">
+                <p class="text-sm md:text-base text-muted leading-relaxed">
+                    Long-form essays across technology, climate, finance, and modern work—reviewed by Quasar AI before publication.
+                </p>
+                <form action="/" method="GET" class="flex items-center border border-ink bg-white rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-vermilion">
+                    <label for="home-search" class="sr-only">Search articles</label>
+                    <input id="home-search" type="text" name="q" value="<%= search_query || '' %>" placeholder="Search essays, topics, or authors..."
+                           class="w-full px-4 py-2.5 text-sm text-ink placeholder-muted/70 bg-transparent focus:outline-none">
+                    <button type="submit" aria-label="Search articles"
+                            class="px-4 py-2.5 bg-ink text-paper text-xs font-semibold hover:bg-vermilion transition-colors whitespace-nowrap shrink-0">
+                        Search
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Operational Category Ribbon -->
+        <div class="mt-8 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div class="flex flex-wrap items-center gap-5 text-muted">
+                <span class="font-semibold text-ink">Sections:</span>
+                <a href="/blog" class="hover:text-vermilion transition-colors whitespace-nowrap">All Dispatches</a>
+                <% for (const cat of categories) { %>
+                    <a href="/blog?category=<%= encodeURIComponent(cat.category) %>" class="hover:text-vermilion transition-colors whitespace-nowrap"><%= cat.category %></a>
+                <% } %>
+            </div>
+            <a href="#saved-shelf" id="saved-shelf-jump" class="font-mono tabular-nums text-ink hover:text-vermilion transition-colors whitespace-nowrap">
+                Saved Shelf (<span id="saved-count-badge">0</span>)
+            </a>
+        </div>
+    </div>
+</section>
+
+<% if (search_query) { %>
+<!-- Search Results View -->
+<section class="max-w-[1280px] mx-auto px-5 md:px-10 py-12">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-hairline mb-8">
+        <div>
+            <p class="text-xs font-mono text-muted">Search Query</p>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink mt-1">Results for "<%= search_query %>"</h2>
+        </div>
+        <a href="/" class="px-4 py-2 border border-hairline rounded-md text-xs font-semibold text-ink hover:border-ink transition-colors">
+            Clear Search
+        </a>
+    </div>
+
+    <% if (posts && posts.length > 0) { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <% for (const post of posts) { %>
+            <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+                <%- include('partials/cover', { post, mediaHeightClass: 'h-56' }) %>
+                <div class="p-6 flex flex-col flex-grow">
+                    <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-2">
+                        <span class="text-vermilion font-medium"><%= post.category %></span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span><%= post.reading_minutes %> min read</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-ink group-hover:text-vermilion transition-colors leading-snug mb-2">
+                        <%= post.title %>
+                    </h3>
+                    <p class="text-sm text-muted line-clamp-2 mb-4"><%= post.summary %></p>
+                    <div class="mt-auto pt-3 border-t border-hairline flex items-center justify-between text-xs font-mono tabular-nums text-muted">
+                        <span><%= post.likes %> likes</span>
+                        <span><%= post.comments.length %> comments</span>
+                    </div>
+                </div>
+            </a>
+            <% } %>
+        </div>
+    <% } else { %>
+        <div class="py-16 text-center border border-hairline bg-limestone/40">
+            <p class="font-serif text-xl text-ink mb-2">No articles matched "<%= search_query %>"</p>
+            <p class="text-sm text-muted mb-6">Try another topic or explore the full editorial archive.</p>
+            <a href="/blog" class="inline-flex px-5 py-2.5 bg-ink text-paper text-sm font-semibold rounded-md hover:bg-vermilion transition-colors">
+                Browse Archive
+            </a>
+        </div>
+    <% } %>
+</section>
+<% } else { %>
+
+<!-- Tier 1: Lead Story Spotlight (Obsidian Ink Contrast Band) -->
+<% if (featured) { %>
+<section class="bg-ink text-paper border-b border-ink">
+    <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 md:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div class="lg:col-span-7">
+                <a href="/post/<%= featured.id %>" class="block h-full min-h-[280px] lg:min-h-[420px] overflow-hidden border border-white/15 group">
+                    <%- include('partials/cover', { post: featured, mediaHeightClass: 'h-72 lg:h-full' }) %>
+                </a>
+            </div>
+            <div class="lg:col-span-5 flex flex-col justify-between py-2">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-stone-300 mb-4">
+                        <span class="text-[#FF6B4A] font-medium">Featured Dispatch</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span><%= featured.category %></span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span><%= featured.reading_minutes %> min read</span>
+                    </div>
+                    <h2 class="font-serif text-3xl md:text-4xl font-bold tracking-tight leading-[1.12] text-white text-balance mb-5">
+                        <a href="/post/<%= featured.id %>" class="hover:text-[#FF6B4A] transition-colors">
+                            <%= featured.title %>
+                        </a>
+                    </h2>
+                    <p class="text-base text-stone-300 leading-relaxed mb-8">
+                        <%= featured.summary %>
+                    </p>
+                </div>
+
+                <div class="pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 text-xs font-mono tabular-nums text-stone-400">
+                        <span><%= featured.likes %> likes</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span><%= featured.comments.length %> comments</span>
+                    </div>
+                    <a href="/post/<%= featured.id %>" class="inline-flex items-center gap-2 px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors whitespace-nowrap">
+                        Read Dispatch &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<!-- Kinetic Editorial Ribbon -->
+<div class="marquee-wrap border-b border-hairline bg-limestone/70 overflow-hidden py-3 select-none" aria-hidden="true">
+    <div class="marquee-track text-xs font-mono tracking-wide text-muted gap-8">
+        <span>Technology &amp; Systems</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Science &amp; Discovery</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Climate &amp; Architecture</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Editorial Design</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Global Markets &amp; Trade</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Modern Work &amp; Culture</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Reviewed by Quasar AI Before Publication</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Technology &amp; Systems</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Science &amp; Discovery</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Climate &amp; Architecture</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Editorial Design</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Global Markets &amp; Trade</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Modern Work &amp; Culture</span>
+        <span class="text-vermilion">&bull;</span>
+        <span>Reviewed by Quasar AI Before Publication</span>
+        <span class="text-vermilion">&bull;</span>
+    </div>
+</div>
+
+<!-- Tier 2: Secondary Features Grid -->
+<section class="max-w-[1280px] mx-auto px-5 md:px-10 py-14">
+    <div class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-hairline mb-10">
+        <div>
+            <p class="text-xs font-mono text-vermilion font-medium mb-1">Curated Features</p>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink tracking-tight">Recent Highlights</h2>
+        </div>
+        <a href="/blog" class="text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
+            Explore Full Archive &rarr;
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <% for (const post of posts) { %>
+        <a href="/post/<%= post.id %>" class="group flex flex-col border border-hairline bg-paper hover:border-ink transition-colors duration-200">
+            <%- include('partials/cover', { post, mediaHeightClass: 'h-64' }) %>
+            <div class="p-6 md:p-7 flex flex-col flex-grow">
+                <div class="flex items-center gap-2 text-xs text-muted font-mono tabular-nums mb-3">
+                    <span class="text-vermilion font-medium"><%= post.category %></span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span><%= post.reading_minutes %> min read</span>
+                    <% if (typeof post.quasar_score === 'number') { %>
+                        <span aria-hidden="true">&middot;</span>
+                        <span class="text-emeraldInk">Quasar <%= post.quasar_score %>/10</span>
+                    <% } %>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-ink group-hover:text-vermilion transition-colors leading-snug mb-3 text-balance">
+                    <%= post.title %>
+                </h3>
+                <p class="text-sm text-muted leading-relaxed line-clamp-2 mb-5">
+                    <%= post.summary %>
+                </p>
+                <div class="mt-auto pt-4 border-t border-hairline flex items-center justify-between text-xs font-mono tabular-nums text-muted">
+                    <span><%= post.likes %> likes &middot; <%= post.comments.length %> comments</span>
+                    <span class="font-sans font-semibold text-ink group-hover:text-vermilion transition-colors">Read &rarr;</span>
+                </div>
+            </div>
+        </a>
+        <% } %>
+    </div>
+</section>
+
+<!-- Tier 3: Editorial Index + Saved Reading Shelf -->
+<section class="max-w-[1280px] mx-auto px-5 md:px-10 pb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 border-t border-hairline">
+        <!-- Left 7 cols: Compact Editorial Index -->
+        <div class="lg:col-span-7">
+            <h2 class="font-serif text-2xl font-bold text-ink mb-6">More from the Archive</h2>
+            <div class="divide-y divide-hairline border-y border-hairline">
+                <% archivePosts.forEach((post, idx) => { %>
+                <a href="/post/<%= post.id %>" class="group py-5 flex items-start justify-between gap-6 hover:bg-limestone/50 px-3 -mx-3 transition-colors">
+                    <div class="flex items-start gap-4">
+                        <span class="font-mono tabular-nums text-sm text-vermilion font-semibold pt-1">
+                            <%= String(idx + 1).padStart(2, '0') %>.
+                        </span>
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-mono tabular-nums text-muted mb-1">
+                                <span><%= post.category %></span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span><%= post.reading_minutes %> min read</span>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-ink group-hover:text-vermilion transition-colors">
+                                <%= post.title %>
+                            </h3>
+                            <p class="text-sm text-muted line-clamp-1 mt-1"><%= post.summary %></p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-semibold text-ink group-hover:text-vermilion whitespace-nowrap pt-1">&rarr;</span>
+                </a>
+                <% }) %>
+            </div>
+            <div class="mt-6 flex items-center justify-between gap-4">
+                <span class="text-xs font-mono tabular-nums text-muted">
+                    Showing <%= archivePosts.length %> of <%= typeof totalPostsCount === 'number' ? totalPostsCount : archivePosts.length %> dispatches
+                </span>
+                <a href="/blog" class="text-sm font-semibold text-ink hover:text-vermilion transition-colors whitespace-nowrap">
+                    Browse all <%= typeof totalPostsCount === 'number' ? totalPostsCount : archivePosts.length %> dispatches &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Right 5 cols: Saved Reading Shelf & Publish Callout -->
+        <div id="saved-shelf" class="lg:col-span-5 flex flex-col gap-6">
+            <div class="border border-hairline bg-limestone/60 p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="font-serif text-xl font-bold text-ink">Your Saved Shelf</h2>
+                    <span id="shelf-count-text" class="text-xs font-mono tabular-nums text-muted">0 saved</span>
+                </div>
+                <p class="text-xs text-muted mb-4">
+                    Bookmark any article while reading to keep it ready on your personal shelf.
+                </p>
+                <div id="saved-shelf-list" class="space-y-3 text-sm">
+                    <p class="text-xs text-muted italic">No saved articles yet. Open any story and click Save Article.</p>
+                </div>
+            </div>
+
+            <div class="bg-ink text-paper p-6">
+                <p class="text-xs font-mono text-[#FF6B4A] mb-2">Open Publishing</p>
+                <h3 class="font-serif text-2xl font-bold text-white mb-2">Have an insight worth sharing?</h3>
+                <p class="text-sm text-stone-300 leading-relaxed mb-5">
+                    Draft in our split-pane studio. Quasar AI evaluates every article for clarity and safety before publishing live.
+                </p>
+                <a href="/create" class="inline-flex items-center justify-center px-5 py-2.5 bg-vermilion text-white text-sm font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
+                    Open Publishing Studio
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<script>
+(() => {
+    const allMeta = <%- JSON.stringify(typeof savedCatalog !== 'undefined' ? savedCatalog : [featured, ...posts, ...archivePosts].filter(Boolean).map((p) => ({ id: String(p.id), title: p.title, category: p.category, reading_minutes: p.reading_minutes }))) %>;
+    let savedIds = [];
+    try {
+        savedIds = JSON.parse(localStorage.getItem('chronicle_bookmarks') || '[]').map(String);
+    } catch {
+        savedIds = [];
+    }
+
+    const badge = document.getElementById('saved-count-badge');
+    const shelfCount = document.getElementById('shelf-count-text');
+    const shelfList = document.getElementById('saved-shelf-list');
+
+    const savedItems = allMeta.filter((item) => savedIds.includes(item.id));
+    if (badge) badge.textContent = String(savedItems.length);
+    if (shelfCount) shelfCount.textContent = savedItems.length + ' saved';
+
+    if (shelfList && savedItems.length > 0) {
+        shelfList.replaceChildren();
+        for (const item of savedItems) {
+            const link = document.createElement('a');
+            link.href = '/post/' + encodeURIComponent(item.id);
+            link.className = 'block p-3 bg-paper border border-hairline hover:border-ink transition-colors';
+
+            const meta = document.createElement('div');
+            meta.className = 'text-[11px] font-mono text-vermilion mb-1';
+            meta.textContent = item.category + ' \u00B7 ' + item.reading_minutes + ' min read';
+
+            const title = document.createElement('div');
+            title.className = 'font-serif font-semibold text-ink text-sm';
+            title.textContent = item.title;
+
+            link.appendChild(meta);
+            link.appendChild(title);
+            shelfList.appendChild(link);
+        }
+    }
+})();
+</script>
+
+<%- include('partials/footer') %>

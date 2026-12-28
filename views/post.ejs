@@ -1,0 +1,382 @@
+<%- include('partials/header') %>
+
+<!-- Reading progress bar -->
+<div id="reading-progress" class="fixed top-0 left-0 h-[3px] bg-vermilion z-[60] transition-all duration-75" style="width: 0%;"></div>
+
+<article class="max-w-[1120px] mx-auto px-5 md:px-10 py-10 md:py-14" data-post-id="<%= post.id %>">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <a href="/blog" class="text-sm font-semibold text-muted hover:text-vermilion transition-colors inline-flex items-center gap-2">
+            &larr; Back to Archive
+        </a>
+
+        <!-- Reader Comfort & Typography Controls -->
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-muted mr-1">Reader Scale:</span>
+            <button id="font-standard-btn" type="button" aria-pressed="true"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-md bg-ink text-paper transition-colors">
+                Standard
+            </button>
+            <button id="font-large-btn" type="button" aria-pressed="false"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors">
+                Comfortable
+            </button>
+        </div>
+    </div>
+
+    <header class="max-w-3xl mb-10">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-muted mb-4">
+            <span class="text-vermilion font-semibold"><%= post.category %></span>
+            <span aria-hidden="true">&middot;</span>
+            <span><%= post.reading_minutes %> min read</span>
+            <span aria-hidden="true">&middot;</span>
+            <span><%= new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
+            <% if (typeof post.quasar_score === 'number') { %>
+                <span aria-hidden="true">&middot;</span>
+                <span class="text-emeraldInk font-semibold">Quasar AI Verified (<%= post.quasar_score %>/10)</span>
+            <% } %>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-ink leading-[1.08] tracking-tight text-balance mb-5">
+            <%= post.title %>
+        </h1>
+
+        <p class="text-lg md:text-xl text-muted leading-relaxed">
+            <%= post.summary %>
+        </p>
+    </header>
+
+    <!-- Editorial Cover Media -->
+    <figure class="mb-12">
+        <div class="border border-hairline overflow-hidden">
+            <%- include('partials/cover', { post, mediaHeightClass: 'h-72 sm:h-96 md:h-[460px]' }) %>
+        </div>
+        <figcaption class="mt-2.5 text-xs font-serif italic text-muted">
+            Fig. <%= String(post.id).padStart(2, '0') %> &mdash; <%= post.title %> (<%= post.category %>).
+        </figcaption>
+    </figure>
+
+    <!-- Two-Column Reading Canvas: Main Essay + Margin Interaction Rail -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-8">
+            <div id="article-body" class="editorial-dropcap-text max-w-2xl text-ink/90 text-[17px] leading-[1.85] space-y-6" style="white-space: pre-wrap;"><%= post.content %></div>
+
+            <!-- Interactive Appreciation & Share Bar -->
+            <div class="max-w-2xl mt-12 pt-8 border-t border-hairline flex flex-wrap items-center gap-3">
+                <button id="like-btn" type="button"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
+                    <span aria-hidden="true">&hearts;</span>
+                    <span id="like-label">Like</span>
+                    <span id="like-count" class="font-mono tabular-nums text-muted">(<%= post.likes %>)</span>
+                </button>
+
+                <button id="bookmark-btn" type="button"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
+                    <span id="bookmark-label">Save Article</span>
+                </button>
+
+                <button id="share-btn" type="button"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors text-sm font-semibold">
+                    <span id="share-label">Copy Link</span>
+                </button>
+            </div>
+
+            <!-- Discussion / Comments Section -->
+            <section class="max-w-2xl mt-14 pt-10 border-t border-hairline">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink mb-6">
+                    Reader Discussion (<span id="comment-count" class="tabular-nums"><%= post.comments.length %></span>)
+                </h2>
+
+                <form id="comment-form" class="border border-hairline bg-limestone/50 p-6 mb-10 space-y-4">
+                    <div>
+                        <label for="comment-author" class="block text-xs font-semibold text-ink mb-1.5">Your Name</label>
+                        <input id="comment-author" name="author" type="text" required maxlength="80" placeholder="Alex Rivera"
+                               class="w-full bg-white border border-hairline rounded-md px-4 py-2.5 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors">
+                    </div>
+                    <div>
+                        <label for="comment-text" class="block text-xs font-semibold text-ink mb-1.5">Comment</label>
+                        <textarea id="comment-text" name="text" required rows="3" maxlength="2000" placeholder="Share a thoughtful response..."
+                                  class="w-full bg-white border border-hairline rounded-md px-4 py-2.5 text-sm text-ink placeholder-muted/60 focus:outline-none focus:border-ink transition-colors resize-y"></textarea>
+                    </div>
+                    <p id="comment-error" class="hidden text-sm text-vermilion font-medium"></p>
+                    <button id="comment-submit" type="submit"
+                            class="px-5 py-2.5 rounded-md bg-ink text-paper font-semibold text-sm hover:bg-vermilion transition-colors">
+                        Post Comment
+                    </button>
+                </form>
+
+                <div id="comments-list" class="divide-y divide-hairline border-t border-hairline">
+                    <% if (post.comments.length === 0) { %>
+                        <p id="no-comments-msg" class="py-6 text-sm text-muted italic">No comments yet. Start the conversation above.</p>
+                    <% } else { %>
+                        <% for (const comment of post.comments) { %>
+                        <div class="py-5">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="font-semibold text-ink text-sm"><%= comment.author %></span>
+                                <span class="text-xs font-mono tabular-nums text-muted"><%= new Date(comment.created_at).toLocaleDateString() %></span>
+                            </div>
+                            <p class="text-muted text-sm leading-relaxed"><%= comment.text %></p>
+                        </div>
+                        <% } %>
+                    <% } %>
+                </div>
+            </section>
+        </div>
+
+        <!-- Margin Rail (30% Editorial Notes & Quasar Verification Summary) -->
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+            <div class="border border-hairline bg-limestone/50 p-6">
+                <p class="text-xs font-mono text-vermilion font-medium mb-2">Dispatch Notes</p>
+                <dl class="divide-y divide-hairline text-sm">
+                    <div class="py-2.5 flex items-center justify-between gap-4">
+                        <dt class="text-muted">Section</dt>
+                        <dd class="font-semibold text-ink"><%= post.category %></dd>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-4">
+                        <dt class="text-muted">Reading Time</dt>
+                        <dd class="font-mono tabular-nums text-ink"><%= post.reading_minutes %> min</dd>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-4">
+                        <dt class="text-muted">Appreciations</dt>
+                        <dd id="sidebar-likes" class="font-mono tabular-nums text-ink"><%= post.likes %></dd>
+                    </div>
+                </dl>
+            </div>
+
+            <% if (post.quasar_summary) { %>
+            <div class="border border-emeraldInk/30 bg-emerald-50/60 p-6">
+                <p class="text-xs font-mono text-emeraldInk font-semibold mb-2">Quasar Editorial Review</p>
+                <p class="text-sm text-ink leading-relaxed"><%= post.quasar_summary %></p>
+            </div>
+            <% } %>
+
+            <div class="bg-ink text-paper p-6">
+                <h3 class="font-serif text-xl font-bold text-white mb-2">Write a response essay</h3>
+                <p class="text-xs text-stone-300 leading-relaxed mb-4">
+                    Have a contrasting view or fresh case study? Publish your own dispatch with Quasar AI review.
+                </p>
+                <a href="/create" class="inline-flex px-4 py-2 bg-vermilion text-white text-xs font-semibold rounded-md hover:bg-[#cf3214] transition-colors">
+                    Open Publishing Studio
+                </a>
+            </div>
+        </aside>
+    </div>
+</article>
+
+<script>
+(() => {
+  const article = document.querySelector('article[data-post-id]');
+  if (!article) return;
+  const postId = article.getAttribute('data-post-id');
+
+  // 1. Reading progress bar
+  const progressBar = document.getElementById('reading-progress');
+  window.addEventListener('scroll', () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    if (progressBar) progressBar.style.width = progress + '%';
+  }, { passive: true });
+
+  // 2. Reader Scale toggle
+  const bodyEl = document.getElementById('article-body');
+  const stdBtn = document.getElementById('font-standard-btn');
+  const lgBtn = document.getElementById('font-large-btn');
+
+  function setReaderScale(large) {
+    if (!bodyEl || !stdBtn || !lgBtn) return;
+    bodyEl.classList.toggle('text-[20px]', large);
+    bodyEl.classList.toggle('text-[17px]', !large);
+    stdBtn.setAttribute('aria-pressed', String(!large));
+    lgBtn.setAttribute('aria-pressed', String(large));
+    stdBtn.className = !large
+      ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-ink text-paper transition-colors'
+      : 'px-3 py-1.5 text-xs font-semibold rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors';
+    lgBtn.className = large
+      ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-ink text-paper transition-colors'
+      : 'px-3 py-1.5 text-xs font-semibold rounded-md border border-hairline bg-paper text-ink hover:border-ink transition-colors';
+  }
+  stdBtn?.addEventListener('click', () => setReaderScale(false));
+  lgBtn?.addEventListener('click', () => setReaderScale(true));
+
+  // 3. Like button
+  const likeBtn = document.getElementById('like-btn');
+  const likeLabel = document.getElementById('like-label');
+  const likeCount = document.getElementById('like-count');
+  const sidebarLikes = document.getElementById('sidebar-likes');
+  const likedStorageKey = 'chronicle_liked_posts';
+
+  function getLikedSet() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(likedStorageKey) || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
+  function saveLikedSet(set) {
+    try {
+      localStorage.setItem(likedStorageKey, JSON.stringify([...set]));
+    } catch {}
+  }
+  function renderLikeState(isLiked) {
+    if (!likeBtn || !likeLabel) return;
+    likeBtn.setAttribute('aria-pressed', String(isLiked));
+    likeBtn.classList.toggle('bg-vermilion', isLiked);
+    likeBtn.classList.toggle('border-vermilion', isLiked);
+    likeBtn.classList.toggle('text-white', isLiked);
+    if (likeCount) {
+      likeCount.classList.toggle('text-white/90', isLiked);
+      likeCount.classList.toggle('text-muted', !isLiked);
+    }
+    likeLabel.textContent = isLiked ? 'Liked' : 'Like';
+  }
+
+  let liked = getLikedSet().has(postId);
+  renderLikeState(liked);
+
+  likeBtn?.addEventListener('click', async () => {
+    const delta = liked ? -1 : 1;
+    try {
+      const resp = await fetch('/api/posts/' + encodeURIComponent(postId) + '/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta }),
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      liked = !liked;
+      const set = getLikedSet();
+      if (liked) set.add(postId); else set.delete(postId);
+      saveLikedSet(set);
+      renderLikeState(liked);
+      if (likeCount) likeCount.textContent = '(' + data.likes + ')';
+      if (sidebarLikes) sidebarLikes.textContent = String(data.likes);
+    } catch {}
+  });
+
+  // 4. Bookmark button
+  const bookmarkBtn = document.getElementById('bookmark-btn');
+  const bookmarkLabel = document.getElementById('bookmark-label');
+  const bookmarkKey = 'chronicle_bookmarks';
+
+  function getBookmarks() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(bookmarkKey) || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
+  function renderBookmark(isSaved) {
+    if (!bookmarkBtn || !bookmarkLabel) return;
+    bookmarkBtn.setAttribute('aria-pressed', String(isSaved));
+    bookmarkBtn.classList.toggle('bg-ink', isSaved);
+    bookmarkBtn.classList.toggle('border-ink', isSaved);
+    bookmarkBtn.classList.toggle('text-paper', isSaved);
+    bookmarkLabel.textContent = isSaved ? 'Saved to Shelf' : 'Save Article';
+  }
+
+  let saved = getBookmarks().has(postId);
+  renderBookmark(saved);
+
+  bookmarkBtn?.addEventListener('click', () => {
+    const set = getBookmarks();
+    saved = !saved;
+    if (saved) set.add(postId); else set.delete(postId);
+    try {
+      localStorage.setItem(bookmarkKey, JSON.stringify([...set]));
+    } catch {}
+    renderBookmark(saved);
+  });
+
+  // 5. Share / Copy link button
+  const shareBtn = document.getElementById('share-btn');
+  const shareLabel = document.getElementById('share-label');
+  shareBtn?.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+      }
+      if (shareLabel) {
+        shareLabel.textContent = 'Link Copied';
+        setTimeout(() => { shareLabel.textContent = 'Copy Link'; }, 2000);
+      }
+    } catch {}
+  });
+
+  // 6. Comments form
+  const commentForm = document.getElementById('comment-form');
+  const commentAuthor = document.getElementById('comment-author');
+  const commentText = document.getElementById('comment-text');
+  const commentError = document.getElementById('comment-error');
+  const commentsList = document.getElementById('comments-list');
+  const commentCount = document.getElementById('comment-count');
+  const commentSubmit = document.getElementById('comment-submit');
+
+  commentForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!commentAuthor || !commentText) return;
+    if (commentError) {
+      commentError.classList.add('hidden');
+      commentError.textContent = '';
+    }
+    if (commentSubmit) commentSubmit.disabled = true;
+
+    try {
+      const resp = await fetch('/api/posts/' + encodeURIComponent(postId) + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author: commentAuthor.value,
+          text: commentText.value,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        if (commentError) {
+          commentError.textContent = data.error || 'Could not post comment.';
+          commentError.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const emptyMsg = document.getElementById('no-comments-msg');
+      if (emptyMsg) emptyMsg.remove();
+
+      const card = document.createElement('div');
+      card.className = 'py-5';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2 mb-1.5';
+
+      const authorEl = document.createElement('span');
+      authorEl.className = 'font-semibold text-ink text-sm';
+      authorEl.textContent = data.comment.author;
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'text-xs font-mono tabular-nums text-muted';
+      dateEl.textContent = new Date(data.comment.created_at).toLocaleDateString();
+
+      header.appendChild(authorEl);
+      header.appendChild(dateEl);
+
+      const bodyEl = document.createElement('p');
+      bodyEl.className = 'text-muted text-sm leading-relaxed';
+      bodyEl.textContent = data.comment.text;
+
+      card.appendChild(header);
+      card.appendChild(bodyEl);
+      commentsList?.prepend(card);
+
+      if (commentCount) commentCount.textContent = String(data.totalComments);
+      commentText.value = '';
+    } catch {
+      if (commentError) {
+        commentError.textContent = 'Network error while posting comment.';
+        commentError.classList.remove('hidden');
+      }
+    } finally {
+      if (commentSubmit) commentSubmit.disabled = false;
+    }
+  });
+})();
+</script>
+
+<%- include('partials/footer') %>
